@@ -1,44 +1,91 @@
 # Canvas voor docenten (MCP-server)
 
-Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je hoeft dan geen zip meer zelf te importeren.
+Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je hoeft geen zip meer te importeren. Je praat gewoon in de chat, en Claude maakt het in Canvas.
 
-## Wat kan het?
+Het werkt in **Claude** (de Claude-app en Claude Code), niet in ChatGPT. In ChatGPT gebruik je de skill en importeer je de zip zelf.
 
-- Een **hele cursus of les in één keer** in Canvas zetten: modules, pagina's, opdrachten, toetsen met vragen, bestanden, links en kopjes. Toetsen worden **New Quizzes**; klassieke quizzen kan ook, als je daarom vraagt. De skill maakt daarvoor een bouwplan; er komt geen zip aan te pas.
-- Losse onderdelen maken of bijwerken: een pagina, opdracht, quiz of bestand.
-- Pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
-- Je cursussen en de inhoud ervan bekijken.
+## Wat kun je ermee?
 
-Het werkt met **je eigen toegangstoken**, dus alleen in cursussen waar jij docent bent. Berichten, cijfers, studentgegevens en verwijderen zitten er bewust niet in. In een cursus met studenten, en bij het overschrijven van een pagina, vraagt Claude eerst om akkoord. Nieuwe pagina's en modules staan standaard op niet gepubliceerd.
+**Bekijken**
+- Je cursussen opvragen.
+- Zien wat er in een cursus staat: modules, pagina's, opdrachten en toetsen.
+- Een pagina lezen, bijvoorbeeld uit de cursustemplate.
 
-Het Canvas-adres staat standaard op `https://summacollege.instructure.com`. Op een andere school vul je bij het installeren het eigen adres in.
+**Maken en bijwerken**
+- Een **complete les of cursus in één keer**, vanuit je lesmateriaal.
+- **Pagina's** in de Summa-stijl, met leeruitkomsten.
+- **Modules**, met kopjes en links.
+- **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.
+- **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook, als je daarom vraagt.
+- **Bestanden** uploaden, zoals werkbladen en presentaties.
+- **Pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
 
-## Eerst: een token maken
+**Wat het bewust níet kan**
+- Berichten sturen.
+- Cijfers geven of bekijken.
+- Studentgegevens bekijken.
+- Iets verwijderen.
 
-In Canvas: *Account > Instellingen > + Nieuw toegangstoken*. Geef een doel en een vervaldatum, en kopieer het token meteen. Zie je die knop niet? Dan staat je school het niet toe.
+**Veiligheid**
+- Je werkt met **je eigen token**, dus alleen in cursussen waar jij docent bent.
+- Nieuwe inhoud staat standaard op **niet gepubliceerd**.
+- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt Claude **eerst om akkoord**.
 
 ## Installeren
 
-### Claude-app
+### 1. Maak een token in Canvas
+1. Klik in Canvas links op **Account** en dan op **Instellingen**.
+2. Klik bij *Goedgekeurde integraties* op **+ Nieuw toegangstoken**.
+3. Vul een doel in, bijvoorbeeld "Claude", en kies een vervaldatum.
+4. Kopieer het token meteen. Canvas laat het maar één keer zien.
+
+Zie je die knop niet? Dan staat je school het niet toe.
+
+### 2. Installeer de koppeling
+
+**Claude-app**
 1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
 2. Dubbelklik op het bestand en klik op *Installeren*.
-3. Plak je token. Het Canvas-adres kun je laten staan.
+3. Plak je token in het veld dat de app toont. Het Canvas-adres kun je laten staan.
 
-### Claude Code op een Mac
+**Claude Code op een Mac**
+
 Plak dit in Claude Code:
 
 > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
 
-Of doe het zelf: download de repo en voer `canvas-mcp/installeren-mac.sh` uit in de Terminal. Het token komt in de sleutelhanger van je Mac.
+Het token komt in de sleutelhanger van je Mac.
+
+Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster of het installatiescript. Daar wordt het veilig bewaard.
+
+Het Canvas-adres staat standaard op `https://summacollege.instructure.com`. Op een andere school vul je bij het installeren het eigen adres in.
+
+## Welke cursus?
+
+Claude moet weten in welke cursus hij werkt. Dat kan op drie manieren:
+
+1. **Plak de link van je cursus.** Open de cursus in Canvas en kopieer het adres uit de adresbalk, bijvoorbeeld `https://summacollege.instructure.com/courses/12345`. Dit is het makkelijkst en het zekerst.
+2. **Vraag om een overzicht:** *"Welke Canvas-cursussen heb ik?"* Je krijgt al je cursussen met nummer, naam en het aantal studenten. Kies er een.
+3. **Noem de naam:** *"Zet dit in mijn sandbox."* Zijn er meer cursussen met die naam? Dan vraagt Claude welke je bedoelt.
+
+**Test altijd eerst in je sandbox** of een cursus met 0 studenten. Pas als alles goed is, zet je het in je echte cursus.
 
 ## Gebruiken
 
-Start een nieuwe chat of sessie en vraag bijvoorbeeld:
+Start een nieuwe chat (Claude-app) of een nieuwe sessie (Claude Code). Voorbeelden:
 
 > Welke Canvas-cursussen heb ik?
 
-> Vul in cursus 12345 de pagina Leeruitkomsten in met de leeruitkomsten van deze les.
+> Laat zien wat er in deze cursus staat: https://summacollege.instructure.com/courses/12345
 
-> Zet deze les met de opdracht en de toets in mijn sandbox.
+> Maak van deze les een module in mijn sandbox, met een pagina, de opdracht en de toets.
 
-Begin altijd in een **sandbox of testcursus zonder studenten**. Deel je token nooit en zet het niet in een chat of document.
+> Zet deze vijf lessen als cursus in mijn sandbox. Maak van de zelftests oefentoetsen.
+
+> Vul de pagina Leeruitkomsten in met de leeruitkomsten van deze module.
+
+> Maak een opdracht "Reflectieverslag" van 10 punten, inleveren als bestand, deadline 15 maart.
+
+> Maak een toets met tien meerkeuzevragen over dit hoofdstuk.
+
+Claude laat eerst zien wat hij gaat maken. Daarna zet hij het in Canvas en geeft hij je de link. Kijk het na en maak elke toets één keer in *Studentweergave*. Publiceer pas daarna.

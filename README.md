@@ -51,8 +51,15 @@ Je krijgt een zip-bestand. Pak dat **niet** uit.
 
 Wil je het in een **bestaande cursus** zetten? Kies dan *Specifieke inhoud selecteren* en vink alleen aan wat je nodig hebt.
 
-## Direct in Canvas zetten (optioneel)
+## Direct in Canvas zetten (optioneel, alleen in Claude)
 
-Wil je niet zelf importeren? Met de **Canvas-MCP-server** zet Claude alles direct in je eigen cursussen, met je eigen Canvas-token: modules, pagina's, opdrachten en toetsen als New Quizzes. Er komt dan geen zip aan te pas. Hij kan ook pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
+Wil je niet zelf importeren? Installeer dan ook de **Canvas-koppeling** (een MCP-server). Claude zet alles dan direct in je eigen cursussen, met je eigen Canvas-token:
 
-Installeren en gebruiken: zie [canvas-mcp](canvas-mcp/README.md).
+- complete lessen en cursussen, met pagina's, modules en bestanden;
+- opdrachten met punten en deadline;
+- toetsen als New Quizzes;
+- de pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
+
+Welke cursus? Plak de link van je cursus in de chat, of vraag *"Welke Canvas-cursussen heb ik?"*. Test altijd eerst in je sandbox.
+
+Installeren, voorbeelden en wat wel en niet kan: zie [canvas-mcp](canvas-mcp/README.md).
