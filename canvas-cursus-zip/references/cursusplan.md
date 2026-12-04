@@ -2,6 +2,8 @@
 
 Het cursusplan is één JSON-bestand. Paden zijn absoluut of relatief ten opzichte van de map van het cursusplan.
 
+Uit hetzelfde plan maakt het script een zip, of met `--api` een bouwplan dat de Canvas-MCP-server rechtstreeks in Canvas zet. Alle velden en controles zijn voor beide routes gelijk.
+
 ## Velden
 
 ```json
@@ -33,6 +35,8 @@ Het cursusplan is één JSON-bestand. Paden zijn absoluut of relatief ten opzich
 | `stijl` | Optioneel. Kleuren voor banner, koppen, blokken en tabellen. Standaard: Summa-indigo en -blauw. Gebruik bij een andere school of huisstijl de eigen kleuren en kies een primaire kleur waarop witte tekst goed leesbaar is. |
 | `banner` | Standaard `true`: elke pagina begint met een gekleurde balk met de moduletitel en de paginatitel. Per pagina uit te zetten met `"banner": false`, of het label te veranderen met `"label"`. |
 | `bronvermelding` | HTML die onder elke pagina komt. Per pagina te vervangen met een eigen `bronvermelding`, of uit te zetten met `""`. |
+| `leeruitkomsten` | Optioneel. Leeruitkomsten van de hele cursus. Ze komen op de voorpagina, of op de eerste pagina als er geen voorpagina is. Zie "Leeruitkomsten". |
+| `modules[].leeruitkomsten` | Optioneel. Leeruitkomsten van een module. Ze komen bovenaan de eerste pagina van die module. |
 | `modules[].gepubliceerd` | `false` voor bijvoorbeeld een docentenmodule. Alles in die module is dan ongepubliceerd. |
 | `modules[].map` | Optioneel. De map in *Bestanden* van Canvas voor de bestanden uit deze module. |
 
@@ -47,9 +51,53 @@ Het cursusplan is één JSON-bestand. Paden zijn absoluut of relatief ten opzich
 | `opdracht` | `titel`, `key`, `html_bestand` óf `html`, `punten`, `inleveren`, optioneel `deadline`, `gepubliceerd`, `inspringen` | Een Canvas-opdracht waarin studenten iets inleveren. Zie "Opdrachten". |
 | `quiz` | `titel`, `key`, `html_bestand` óf `html`, `vragen`, optioneel `soort`, `pogingen`, `tijdslimiet`, `deadline`, `antwoorden_schudden`, `antwoorden_tonen`, `gepubliceerd`, `inspringen` | Een klassieke Canvas-quiz die Canvas zelf nakijkt. Zie "Quizzen". |
 
+Een `pagina`, `opdracht` of `quiz` mag ook zelf `leeruitkomsten` hebben. Die komen bovenaan dat item.
+
 `inspringen` is 0 tot en met 3. Standaard springen pagina's, bestanden en links één stap in, behalve de voorpagina.
 
 Paginatitels moeten uniek zijn in de hele cursus. Dat geldt ook voor de titels van opdrachten en van quizzen. Het script controleert dit. Een `key` is uniek per soort: een pagina en een quiz mogen dezelfde `key` hebben, twee quizzen niet.
+
+## Leeruitkomsten
+
+Een leeruitkomst beschrijft wat een student aan het eind laat zien. Elke leeruitkomst heeft drie onderdelen:
+
+| Veld | Onderdeel | Voorbeeld |
+|---|---|---|
+| `gedrag` | Een handelingswerkwoord in de hij-vorm: gedrag dat je kunt waarnemen en beoordelen. | Behandelt |
+| `inhoud` | Het onderwerp waarop de handeling betrekking heeft: wat. | brandwondenslachtoffers |
+| `context` | De context, het kader of de voorwaarde: hoe het gedrag moet plaatsvinden. | volgens de EHBO-richtlijnen |
+
+```json
+"leeruitkomsten": [
+  {"gedrag": "Behandelt", "inhoud": "brandwondenslachtoffers", "context": "volgens de EHBO-richtlijnen"}
+]
+```
+
+Op de pagina wordt dat: *Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen.* Het script zet de leeruitkomsten in een kaart met de kop "Leeruitkomsten".
+
+Bij een werkwoord dat uit twee delen bestaat, zoals "voert uit", geef je de hele zin mee in `zin`:
+
+```json
+{"gedrag": "Voert uit", "inhoud": "een reanimatie", "context": "volgens de richtlijnen van de Reanimatieraad",
+ "zin": "Voert een reanimatie uit volgens de richtlijnen van de Reanimatieraad."}
+```
+
+Zo formuleer je een goede leeruitkomst:
+
+- **Begin met het werkwoord**, zoals in het voorbeeld. Dus niet "De student kan ..." of "Kan ...".
+- **Kies gedrag dat je kunt zien en beoordelen:** beschrijft, benoemt, legt uit, past toe, voert uit, behandelt, maakt, berekent, vergelijkt, analyseert, beoordeelt, presenteert, adviseert, ontwerpt.
+- **Vermijd werkwoorden die je niet kunt waarnemen:** kent, weet, begrijpt, snapt, beseft, heeft inzicht in, is zich bewust van, is bekend met.
+- **Maak de context concreet:** volgens welke richtlijn, met welk hulpmiddel, in welke situatie of binnen welke voorwaarde.
+- **Haal ze uit het materiaal.** Staan er al leerdoelen in de bron? Herschrijf die naar dit format en laat de gebruiker de nieuwe versie zien. Verzin geen leeruitkomsten over stof die niet in het materiaal staat.
+
+Het script controleert:
+
+- dat elke leeruitkomst `gedrag`, `inhoud` en `context` heeft (een losse zin is een fout);
+- dat het gedrag niet begint met "kan" of "de student", en geen niet-waarneembaar werkwoord is, zoals kent, weet of begrijpt (fout);
+- dat het werkwoord in de hij-vorm staat, zoals "behandelt" (waarschuwing);
+- dat de context meer is dan één woord (waarschuwing);
+- dat een meegegeven `zin` het werkwoord, de inhoud en de context bevat (fout);
+- dat leeruitkomsten van een module of cursus een pagina hebben om op te staan (fout).
 
 ## Opdrachten
 
@@ -125,6 +173,8 @@ Het totaal aantal punten van de quiz is de som van de punten van de vragen.
 - alle XML in de zip is geldig en alle verwijzingen kloppen.
 
 ### Klassieke quizzen en New Quizzes
+
+Gaat het **direct in Canvas** met de Canvas-MCP-server? Dan worden toetsen standaard New Quizzes. Een invulvraag wordt daar een invulvak onder de vraag. Wat hieronder staat, geldt voor de **zip**.
 
 Canvas importeert dit als **klassieke quizzen**. Canvas zet ze om naar New Quizzes als bij het importeren het vinkje *Bestaande quizzen importeren als New Quizzes* aan staat. Dat is dezelfde instelling die de Canvas-API `import_quizzes_next` noemt. Of je dat vinkje ziet, en of het vast aan of uit staat, hangt af van de instellingen van de school. Zonder omzetting blijven het klassieke quizzen; de docent kan ze later zelf migreren. Laat de docent na de import elke quiz één keer maken in *Studentweergave*.
 

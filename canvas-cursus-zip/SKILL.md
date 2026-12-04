@@ -15,7 +15,7 @@ Het zware werk doet het script `scripts/bouw_canvas_zip.py`. Jij levert een **cu
 
 Begin met een paar korte vragen, voordat je het materiaal uitwerkt. Zo weet je wat je moet maken en hoef je niets over te doen. Gebruik een vraagtool met keuzes als je die hebt. Heb je die niet? Stel de vragen dan in één bericht, als genummerde lijst met keuzes, zodat de gebruiker kort kan antwoorden ("1b, 2a en c, 3a").
 
-Vraag alleen wat nog niet duidelijk is uit het bericht of het materiaal. Zegt de gebruiker al "zet deze vijf lessen om naar een cursus, de zelftest wordt een quiz"? Sla die vragen dan over. Hooguit vier vragen:
+Vraag alleen wat nog niet duidelijk is uit het bericht of het materiaal. Zegt de gebruiker al "zet deze vijf lessen om naar een cursus, de zelftest wordt een quiz"? Sla die vragen dan over. Hooguit vijf vragen:
 
 1. **Wat wil je maken?**
    - a. één pagina, bijvoorbeeld een lesbrief of uitleg;
@@ -33,12 +33,17 @@ Vraag alleen wat nog niet duidelijk is uit het bericht of het materiaal. Zegt de
 4. **Waar komt het terecht?**
    - a. in een nieuwe, lege cursus;
    - b. in een bestaande cursus, naast wat er al staat.
+5. **Wil je leeruitkomsten erbij?**
+   - a. ja, stel ze voor op basis van het materiaal;
+   - b. ja, ik heb ze al (plak ze of noem het document);
+   - c. nee.
 
 Wat de antwoorden betekenen:
 
 - **Eén pagina of één les:** maak één module, zonder voorpagina en zonder docentenmodule. Geef bij het opleveren de importstappen voor een bestaande cursus (zie stap 5).
 - **Lessenreeks of hele cursus:** werk de structuur uit zoals in stap 2.
 - **Opdrachten en toetsen:** zie stap 3b. Kiest de gebruiker 3b, of is het niet duidelijk, dan wordt een toets een pagina.
+- **Leeruitkomsten:** zie stap 2b. Bij c maak je er geen.
 - **Bestaande cursus:** maak geen voorpagina. Die zou de startpagina van de cursus vervangen.
 
 Vraag de naam van de cursus, het docentendeel en de kleuren pas in stap 2, en alleen als je ze nodig hebt.
@@ -72,6 +77,24 @@ Vraag alleen wat je niet zelf kunt afleiden:
 - of er een schoolkleur gebruikt moet worden.
 
 Heeft de gebruiker al gezegd "maak het maar" of is alles duidelijk? Ga dan door en noem je keuzes in het overzicht.
+
+### 2b. Leeruitkomsten
+
+Koos de gebruiker voor leeruitkomsten? Formuleer ze dan, of zet de aangeleverde leeruitkomsten om, volgens dit format. Een goede leeruitkomst heeft minimaal drie onderdelen:
+
+1. **Gedrag:** een handelingswerkwoord. Het gedrag is waarneembaar en beoordeelbaar.
+2. **Inhoud:** het onderwerp waarop de handeling betrekking heeft (wat).
+3. **Context:** het kader of de voorwaarde. Die maakt concreet hoe het gedrag moet plaatsvinden (hoe).
+
+Voorbeeld: *Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen.* Gedrag: behandelt. Inhoud: brandwondenslachtoffers. Context: volgens de EHBO-richtlijnen.
+
+- Begin met het werkwoord in de hij-vorm, dus niet met "De student kan".
+- Gebruik geen werkwoorden die je niet kunt zien of beoordelen, zoals kent, weet, begrijpt of is zich bewust van.
+- Baseer ze op het materiaal. Staan er al leerdoelen in, zoals "Je weet wat nepnieuws is"? Herschrijf die naar dit format.
+- Kies het niveau: leeruitkomsten voor de hele cursus (`leeruitkomsten` bovenaan het plan, komen op de voorpagina), per module (komen bovenaan de eerste pagina van de module) of per pagina, opdracht of quiz. Bij één pagina of één les volstaan leeruitkomsten voor die pagina of module.
+- Meestal zijn twee tot vijf leeruitkomsten per module genoeg.
+
+Laat de leeruitkomsten zien in het structuuroverzicht van stap 2, met per leeruitkomst de drie onderdelen, en vraag om akkoord. In het cursusplan schrijf je elke leeruitkomst als `{"gedrag": ..., "inhoud": ..., "context": ...}`. Zie `references/cursusplan.md`, deel "Leeruitkomsten". Het script controleert de drie onderdelen en weigert te bouwen als er een ontbreekt of als het werkwoord niet waarneembaar is.
 
 ### 3. Schrijf de pagina's
 
@@ -111,26 +134,51 @@ Houd je ook hier aan de bron: neem vragen, antwoorden en feedback letterlijk ove
 
 **Beperkingen om aan de gebruiker te melden:**
 
-- De zip bevat **klassieke quizzen**. Canvas kan die bij het importeren omzetten naar **New Quizzes**. Dat doet Canvas als bij de import het vinkje *Bestaande quizzen importeren als New Quizzes* aan staat. Of je dat vinkje ziet, en of het vast aan of uit staat, hangt af van de instellingen van de school. Zonder omzetting blijven het klassieke quizzen; de docent kan ze later zelf migreren.
+- **Direct in Canvas** (Canvas-MCP-server): toetsen worden standaard **New Quizzes**, de nieuwe toetsen van Canvas. Alleen als de gebruiker om klassieke quizzen vraagt, geef je `klassiek: true` mee. Staan New Quizzes in een cursus uit, dan maakt de server vanzelf een klassieke quiz en meldt dat.
+- **Via een zip** worden het **klassieke quizzen**. Canvas kan die bij het importeren omzetten naar New Quizzes, als bij de import het vinkje *Bestaande quizzen importeren als New Quizzes* aan staat. Of je dat vinkje ziet, hangt af van de instellingen van de school.
 - Een deadline is een vaste datum in Nederlandse tijd. Bij hergebruik in een nieuw schooljaar past de docent die aan, of verschuift de datums tijdens het importeren.
 - Rubrics, groepsopdrachten, peer reviews en vragenbanken maakt de skill niet. Die stelt de docent in Canvas in.
 
 ### 4. Bouw en controleer
 
+Er zijn twee routes. Kies eerst welke:
+
+- **Direct in Canvas (de voorkeur):** heb je de tools van de Canvas-MCP-server, zoals `canvas_cursussen` en `canvas_bouwplan_uitvoeren`? Dan maakt het script een **bouwplan** en zet de server alles rechtstreeks via de Canvas-API in de cursus. Er komt geen zip aan te pas.
+- **Zip:** heb je die tools niet, of wil de gebruiker zelf importeren? Dan maakt het script een zip.
+
+**Direct in Canvas:**
+
+```bash
+python3 scripts/bouw_canvas_zip.py <werkmap>/cursusplan.json --api <werkmap>/bouwplan.json --voorbeeld <werkmap>/voorbeeld
+```
+
+1. Laat de gebruiker met `canvas_cursussen` een cursus kiezen. Kies bij voorkeur een sandbox of testcursus zonder studenten.
+2. Kijk met `canvas_cursus_inhoud` wat er al in staat. Gebruik geen titels die al bestaan, tenzij de gebruiker die pagina's wil laten bijwerken. Dat geldt bijvoorbeeld voor de pagina's van een template.
+3. Voer het plan uit met `canvas_bouwplan_uitvoeren`, met de cursus en het volledige pad naar `bouwplan.json`.
+4. Geeft de tool "NIET UITGEVOERD"? Laat de gebruiker dan de lijst zien en vraag om akkoord. Pas bij een ja roep je de tool opnieuw aan met `bevestigd: true`.
+
+Opnieuw uitvoeren kan veilig. Bestaande pagina's en opdrachten worden bijgewerkt, bestaande modules aangevuld, en bestaande quizzen overgeslagen. Voor een kleine wijziging achteraf gebruik je de losse tools: `canvas_pagina_opslaan`, `canvas_opdracht_opslaan`, `canvas_quiz_maken`, `canvas_bestand_uploaden` en `canvas_module_item_toevoegen`.
+
+**Zip:**
+
 ```bash
 python3 scripts/bouw_canvas_zip.py <werkmap>/cursusplan.json "<uitvoermap>/<Cursusnaam> (Canvas-import).zip" --voorbeeld <werkmap>/voorbeeld
 ```
+
+Zet de zip op een plek die de gebruiker kan openen, bijvoorbeeld in de gekoppelde map, en niet alleen in een tijdelijke map.
+
+**Bij beide routes:**
 
 - Krijg je "NIET GEBOUWD"? Los dan de genoemde fouten op en bouw opnieuw.
 - Lees ook alle regels "LET OP" en los ze op, of noem ze aan de gebruiker.
 - Open `voorbeeld/voorbeeld.html` in de browser, als je er een hebt. Kijk of de pagina's goed leesbaar zijn en of er niets ontbreekt.
 - Vergelijk ten slotte de inhoud met de bron. Staat alles van het materiaal ergens in de cursus?
 
-Zet de zip op een plek die de gebruiker kan openen, bijvoorbeeld in de gekoppelde map, en niet alleen in een tijdelijke map.
-
 ### 5. Lever op
 
-Geef in je eindbericht:
+**Ging alles direct in Canvas?** Geef dan de link naar de modules van de cursus, wat er is gemaakt of bijgewerkt, en wat er niet gepubliceerd is. De importstappen hieronder sla je over. Vraag de docent wel elke quiz één keer te maken in *Studentweergave*.
+
+**Ging het via een zip?** Geef dan in je eindbericht:
 
 1. de link naar de zip;
 2. **Importeren:**
@@ -147,23 +195,24 @@ Geef in je eindbericht:
    Gaat het om **één pagina of les voor een bestaande cursus**? Laat de gebruiker het dan eerst in een testcursus bekijken. Daarna importeert de gebruiker in de echte cursus met *Specifieke inhoud selecteren* in plaats van *Alle inhoud*. Dan kiest de gebruiker alleen de module en de pagina's die erbij horen. Zo blijven de instellingen van de cursus ongewijzigd.
 
    Zitten er **quizzen** in? Zie je bij het importeren een vinkje als *Bestaande quizzen importeren als New Quizzes*? Dan bepaalt de gebruiker zelf: met vinkje worden het New Quizzes, zonder vinkje klassieke quizzen.
-3. wat erin zit: aantal modules, pagina's, bestanden, opdrachten en quizzen, en wat er ongepubliceerd is;
+3. wat erin zit: aantal modules, pagina's, bestanden, opdrachten, quizzen en leeruitkomsten, en wat er ongepubliceerd is;
 4. wat er anders is dan in de bron: welke interactie tekst is geworden en wat ontbreekt;
-5. bij quizzen: dat het klassieke quizzen zijn en dat de docent na de import elke quiz één keer zelf maakt als student (*Studentweergave*) om de antwoorden te controleren;
+5. bij quizzen: dat het klassieke quizzen zijn (tenzij omgezet bij het importeren) en dat de docent na de import elke quiz één keer zelf maakt als student (*Studentweergave*) om de antwoorden te controleren;
 6. dat de import in Canvas zelf niet getest is, tenzij dat wel gebeurd is.
 
 ## Wat deze skill wel en niet maakt
 
-- **Wel:** modules, pagina's (ook de voorpagina), bestanden, kopjes in modules, externe links, inleveropdrachten, quizzen (meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open vraag), en wat er gepubliceerd of ongepubliceerd is.
+- **Wel:** modules, pagina's (ook de voorpagina), leeruitkomsten, bestanden, kopjes in modules, externe links, inleveropdrachten, quizzen (meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open vraag), en wat er gepubliceerd of ongepubliceerd is.
 - **Niet:**
+  - **Leeruitkomsten als Canvas-uitkomsten** (voor rubrics en het leerresultatenoverzicht): de leeruitkomsten staan als tekst op de pagina's.
   - **Discussies, rubrics en vragenbanken:** zet het materiaal klaar als pagina en zeg dat de docent zo'n onderdeel in Canvas zelf aanmaakt.
-  - **New Quizzes rechtstreeks:** de zip bevat klassieke quizzen. Canvas zet ze om naar New Quizzes met het vinkje bij het importeren (zie stap 3b).
+  - **New Quizzes via een zip:** de zip bevat klassieke quizzen; Canvas zet ze om met het vinkje bij het importeren. Direct in Canvas worden het wel meteen New Quizzes.
   - **Echte interactieve oefeningen:** die worden statische tekst.
 - **Grootte:** houd de zip onder 500 MB. Grote video's link je, je zet ze niet in de zip.
 
 ## Bestanden in deze skill
 
-- `scripts/bouw_canvas_zip.py`: bouwt en controleert de zip en maakt een voorbeeld-HTML.
+- `scripts/bouw_canvas_zip.py`: bouwt en controleert de zip, of met `--api` een bouwplan voor de Canvas-MCP-server, en maakt een voorbeeld-HTML.
 - `scripts/lees_bestand.py`: leest .docx, .pptx, .html, .md en .txt als platte tekst.
 - `references/cursusplan.md`: alle velden van het cursusplan (ook opdrachten en quizzen), de HTML-bouwstenen en de regels om interactie om te zetten. **Lees dit voordat je het plan schrijft.**
 - `assets/voorbeeld-cursusplan.json`: een klein, compleet voorbeeld om van te vertrekken.

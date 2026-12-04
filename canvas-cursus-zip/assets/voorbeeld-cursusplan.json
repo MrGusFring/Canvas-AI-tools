@@ -2,6 +2,13 @@
   "titel": "Voorbeeldcursus Mediawijsheid",
   "code": "MW-1",
   "bronvermelding": "<p>Voorbeeldinhoud voor de skill canvas-cursus-zip.</p>",
+  "leeruitkomsten": [
+    {
+      "gedrag": "Beoordeelt",
+      "inhoud": "de betrouwbaarheid van online nieuwsberichten",
+      "context": "aan de hand van bron, auteur en datum"
+    }
+  ],
   "modules": [
     {
       "titel": "Start",
@@ -17,12 +24,24 @@
     },
     {
       "titel": "Week 1: Nepnieuws herkennen",
+      "leeruitkomsten": [
+        {
+          "gedrag": "Herkent",
+          "inhoud": "kenmerken van nepnieuws",
+          "context": "in een bericht op sociale media"
+        },
+        {
+          "gedrag": "Controleert",
+          "inhoud": "een nieuwsbericht",
+          "context": "met een tweede, onafhankelijke bron"
+        }
+      ],
       "items": [
         {
           "type": "pagina",
           "key": "week1",
           "titel": "Week 1: Nepnieuws herkennen",
-          "html": "<h3>Lesdoelen</h3><ul><li>Je herkent drie kenmerken van nepnieuws.</li></ul><div data-blok=\"tip\"><p>Twijfel je? Zoek het bericht op bij een tweede bron.</p></div><h3>Vraag</h3><p>Een bericht heeft geen bron en een schreeuwerige kop. Is het betrouwbaar?</p><ul><li>ja</li><li>nee</li></ul><details><summary>Bekijk het antwoord</summary><p><strong>Goed:</strong> nee. Geen bron en een schreeuwerige kop zijn waarschuwingssignalen.</p></details><p>Test jezelf met de <a href=\"quiz:zelftest1\">zelftest</a>.</p>"
+          "html": "<div data-blok=\"tip\"><p>Twijfel je? Zoek het bericht op bij een tweede bron.</p></div><h3>Vraag</h3><p>Een bericht heeft geen bron en een schreeuwerige kop. Is het betrouwbaar?</p><ul><li>ja</li><li>nee</li></ul><details><summary>Bekijk het antwoord</summary><p><strong>Goed:</strong> nee. Geen bron en een schreeuwerige kop zijn waarschuwingssignalen.</p></details><p>Test jezelf met de <a href=\"quiz:zelftest1\">zelftest</a>.</p>"
         },
         {
           "type": "kop",

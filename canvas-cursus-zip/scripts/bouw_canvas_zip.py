@@ -4,6 +4,10 @@ Bouwt een Canvas-importbestand (Common Cartridge, Canvas-variant) uit een cursus
 
 Gebruik:
     python3 bouw_canvas_zip.py cursusplan.json [uitvoer.zip] [--voorbeeld map]
+    python3 bouw_canvas_zip.py cursusplan.json --api bouwplan.json [--voorbeeld map]
+
+Met --api maakt het script geen zip maar een bouwplan voor de Canvas-MCP-server (tool canvas_bouwplan_uitvoeren),
+die alles rechtstreeks via de Canvas-API aanmaakt. Dezelfde controles en opmaak gelden.
 
 Alleen de standaardbibliotheek van Python is nodig.
 Het cursusplan is een JSON-bestand; zie references/cursusplan.md voor alle velden.
@@ -24,7 +28,9 @@ esc = html.escape
 
 # ---------------------------------------------------------------- plan inlezen
 args = [a for a in sys.argv[1:]]
-voorbeeld = None
+voorbeeld = api_uit = None
+if '--api' in args:
+    i = args.index('--api'); api_uit = os.path.abspath(args[i + 1]); del args[i:i + 2]
 if '--voorbeeld' in args:
     i = args.index('--voorbeeld'); voorbeeld = args[i + 1]; del args[i:i + 2]
 if not args:
@@ -72,6 +78,54 @@ S = {
 BLOKKEN = {'kaart', 'tip', 'let-op', 'opdracht'}
 REF = {'pagina': '$WIKI_REFERENCE$/pages/', 'opdracht': '$CANVAS_OBJECT_REFERENCE$/assignments/',
        'quiz': '$CANVAS_OBJECT_REFERENCE$/quizzes/'}
+
+
+# ---------------------------------------------------------------- leeruitkomsten
+# Een leeruitkomst heeft drie delen: gedrag (handelingswerkwoord), inhoud (wat) en context (hoe, kader, voorwaarde).
+# Voorbeeld: {"gedrag": "Behandelt", "inhoud": "brandwondenslachtoffers", "context": "volgens de EHBO-richtlijnen"}
+NIET_WAARNEEMBAAR = {'kent', 'weet', 'begrijpt', 'snapt', 'beseft', 'inziet', 'leert', 'ervaart', 'waardeert', 'krijgt',
+                     'is', 'heeft', 'wordt', 'zal', 'wil', 'herinnert', 'realiseert', 'voelt', 'gelooft', 'denkt'}
+VOORBEELD_WW = 'beschrijft, legt uit, past toe, voert uit, behandelt, maakt, vergelijkt, beoordeelt, presenteert'
+lu_teller = [0]
+
+def leeruitkomsten(lijst, waar):
+    """Controleert leeruitkomsten en geeft het HTML-blok terug ('' als er geen zijn)."""
+    if not lijst: return ''
+    if not isinstance(lijst, list): fouten.append(f'{waar}: leeruitkomsten is een lijst'); return ''
+    zinnen = []
+    for n, lu in enumerate(lijst, 1):
+        lw = f'{waar}, leeruitkomst {n}'
+        if not isinstance(lu, dict):
+            fouten.append(f'{lw}: schrijf als {{"gedrag": ..., "inhoud": ..., "context": ...}}, niet als losse zin'); continue
+        delen = {d: re.sub(r'\s+', ' ', str(lu.get(d, ''))).strip().rstrip('.') for d in ('gedrag', 'inhoud', 'context')}
+        mist = [d for d, w in delen.items() if not w]
+        if mist: fouten.append(f'{lw}: {" en ".join(mist)} ontbreekt (elke leeruitkomst heeft gedrag, inhoud en context)'); continue
+        g = delen['gedrag'].lower().split()
+        if g[0] == 'kan' or delen['gedrag'].lower().startswith(('de student', 'je ', 'student')):
+            fouten.append(f'{lw}: begin met het handelingswerkwoord zelf, zoals "Behandelt", niet met "{delen["gedrag"]}"'); continue
+        if g[0] in NIET_WAARNEEMBAAR or 'inzicht' in g or 'bewust' in g or 'bekend' in g:
+            fouten.append(f'{lw}: "{delen["gedrag"]}" is niet waarneembaar of beoordeelbaar. Kies een handelingswerkwoord, '
+                          f'zoals {VOORBEELD_WW}'); continue
+        if not g[0].endswith('t'):
+            waarsch.append(f'{lw}: zet het werkwoord in de hij-vorm, zoals "Behandelt" (nu "{delen["gedrag"]}")')
+        if len(delen['context'].split()) < 2:
+            waarsch.append(f'{lw}: de context "{delen["context"]}" is erg kort; beschrijf hoe, waarmee of volgens welk kader')
+        zin = re.sub(r'\s+', ' ', str(lu.get('zin', ''))).strip()
+        if zin:
+            klein = zin.lower()
+            for d in ('inhoud', 'context'):
+                if delen[d].lower() not in klein: fouten.append(f'{lw}: de zin bevat de {d} "{delen[d]}" niet letterlijk')
+            for w in g:
+                if not re.search(r'\b' + re.escape(w) + r'\b', klein): fouten.append(f'{lw}: de zin bevat het werkwoord "{w}" niet')
+        else:
+            zin = f'{delen["gedrag"]} {delen["inhoud"]} {delen["context"]}'
+        zin = zin[0].upper() + zin[1:]
+        if not zin.endswith(('.', '!', '?')): zin += '.'
+        zinnen.append(zin)
+    lu_teller[0] += len(zinnen)
+    if not zinnen: return ''
+    return (f'<div style="{S["kaart"]}"><h3 style="{S["h"]}">Leeruitkomsten</h3><ul>'
+            + ''.join(f'<li>{esc(z, quote=False)}</li>' for z in zinnen) + '</ul></div>')
 
 # ---------------------------------------------------------------- inhoud verzamelen
 paginas, bestanden, modules, links = [], {}, [], []
@@ -294,7 +348,7 @@ def maak_opdracht(it, mt, m_pub, ctxmap):
     if len(soorten) > 1 and ({'none', 'on_paper'} & set(soorten)):
         fouten.append(f'{waar}: none en on_paper kun je niet combineren met een andere inlevervorm')
     o = {'soort': 'opdracht', 'id': gid('opdracht|' + k), 'key': k, 't': it['titel'], 'module': mt,
-         'b': schoon(h, ctx), 'int': ctx['interne'], 'punten': punten, 'inleveren': soorten,
+         'b': leeruitkomsten(it.get('leeruitkomsten'), waar) + schoon(h, ctx), 'int': ctx['interne'], 'punten': punten, 'inleveren': soorten,
          'due': deadline(it.get('deadline'), waar), 'pub': m_pub and it.get('gepubliceerd', True)}
     sleutels[('opdracht', k)] = o; opdrachten.append(o)
     return o
@@ -366,16 +420,20 @@ def maak_quiz(it, mt, m_pub, ctxmap):
                        'fb_goed': als_html(v.get('feedback_goed', ''), ctx), 'fb_fout': als_html(v.get('feedback_fout', ''), ctx),
                        'fb_alg': als_html(v.get('feedback', ''), ctx)})
     q = {'soort': 'quiz', 'id': gid('quiz|' + k), 'meta_id': gid('quizmeta|' + k), 'opdr_id': gid('quizopdracht|' + k),
-         'key': k, 't': it['titel'], 'module': mt, 'b': schoon(h, ctx), 'int': ctx['interne'],
-         'type': 'assignment' if soort == 'toets' else 'practice_quiz', 'pogingen': pogingen, 'tijd': tijd,
+         'key': k, 't': it['titel'], 'module': mt, 'b': leeruitkomsten(it.get('leeruitkomsten'), waar) + schoon(h, ctx),
+         'int': ctx['interne'], 'type': 'assignment' if soort == 'toets' else 'practice_quiz', 'pogingen': pogingen, 'tijd': tijd,
          'schudden': bool(it.get('antwoorden_schudden', False)), 'tonen': bool(it.get('antwoorden_tonen', True)),
          'due': deadline(it.get('deadline'), waar), 'pub': m_pub and it.get('gepubliceerd', True), 'vragen': vragen}
     q['punten'] = sum(v['punten'] for v in vragen)
     sleutels[('quiz', k)] = q; quizzen.append(q)
     return q
 
+heeft_voor = any(it.get('voorpagina') for m in plan['modules'] for it in m.get('items', []))
+cursus_lu = leeruitkomsten(plan.get('leeruitkomsten'), 'Cursus')
+cursus_lu_geplaatst = not cursus_lu
 for mi, m in enumerate(plan['modules'], 1):
     mt = m['titel']; m_pub = m.get('gepubliceerd', True); items = []
+    module_lu = leeruitkomsten(m.get('leeruitkomsten'), f'Module "{mt}"')
     for it in m.get('items', []):
         ty = it.get('type', 'pagina')
         if ty == 'kop':
@@ -399,7 +457,10 @@ for mi, m in enumerate(plan['modules'], 1):
         h = lees_html(it)
         if h is None: continue
         ctx = {'titel': it['titel'], 'interne': set(), 'map': it.get('map', m.get('map'))}
-        body = schoon(h, ctx)
+        body = leeruitkomsten(it.get('leeruitkomsten'), f'Pagina "{it["titel"]}"') + schoon(h, ctx)
+        if module_lu: body = module_lu + body; module_lu = ''
+        if not cursus_lu_geplaatst and (it.get('voorpagina') or not heeft_voor):
+            body = cursus_lu + body; cursus_lu_geplaatst = True
         if it.get('banner', BANNER):
             label = it.get('label', mt)
             body = banner(TITEL if label == it['titel'] else label, it['titel']) + body
@@ -411,7 +472,9 @@ for mi, m in enumerate(plan['modules'], 1):
              'pub': pub, 'voor': bool(it.get('voorpagina')), 'int': ctx['interne'], 'module': mt}
         sleutels[('pagina', k)] = p; paginas.append(p)
         items.append(('WikiPage', it['titel'], pid, None, pub, it.get('inspringen', 0 if it.get('voorpagina') else 1)))
+    if module_lu: fouten.append(f'Module "{mt}" heeft leeruitkomsten maar geen pagina om ze op te zetten')
     modules.append((mt, items, m_pub))
+if not cursus_lu_geplaatst: fouten.append('De cursus heeft leeruitkomsten maar geen pagina om ze op te zetten')
 
 NAAM = {'pagina': 'Pagina', 'opdracht': 'Opdracht', 'quiz': 'Quiz'}
 for p in paginas + opdrachten + quizzen:
@@ -432,6 +495,73 @@ for o in opdrachten + quizzen:
 
 if fouten:
     print('NIET GEBOUWD. Los eerst deze fouten op:'); [print(' -', f) for f in fouten]; sys.exit(1)
+
+# ---------------------------------------------------------------- bouwplan voor de API
+def schrijf_voorbeeld():
+    if not voorbeeld: return
+    os.makedirs(voorbeeld, exist_ok=True)
+    nav = ''.join(f'<h3>{esc(t)}</h3><ul>' + ''.join(
+        (f'<li><a href="#{r}">{esc(tt)}</a>{" (opdracht)" if ty == "Assignment" else " (quiz)" if ty == "Quizzes::Quiz" else ""}</li>' if ty in ('WikiPage', 'Assignment', 'Quizzes::Quiz') else f'<li><em>{esc(tt)}</em> ({ty})</li>')
+        for ty, tt, r, u, _, _ in its) + '</ul>' for t, its, _ in modules)
+    inhoud = ''.join(f'<section id="{p["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
+                     f'<p style="color:#888">Module: {esc(p["module"])} | Pagina: {esc(p["t"])}{"" if p["pub"] else " | niet gepubliceerd"}</p>'
+                     + p['b'] + '</section>' for p in paginas)
+    for o in opdrachten:
+        inhoud += (f'<section id="{o["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
+                   f'<p style="color:#888">Module: {esc(o["module"])} | Opdracht{"" if o["pub"] else " | niet gepubliceerd"}</p>'
+                   f'<h2>{esc(o["t"])}</h2><p><strong>{o["punten"]:g} punten</strong> | inleveren: {esc(", ".join(o["inleveren"]))}'
+                   + (f' | deadline {o["due"]} UTC' if o['due'] else '') + f'</p>{o["b"]}</section>')
+    for q in quizzen:
+        vr = ''.join(f'<div style="border:2px solid #ECE7F9;border-radius:12px;padding:12px 18px;margin:12px 0">'
+                     f'<p style="color:#888">{esc(v["naam"])} | {SOORTNAAM[v["type"]]} | {v["punten"]:g} punt(en)</p>{v["tekst"]}'
+                     + ('<p><em>De docent beoordeelt het antwoord.</em></p>' if v['type'] == 'essay_question' else '')
+                     + ('<p>Goede antwoorden (hoofdletters tellen niet mee):</p>' if v['type'] == 'short_answer_question' else '') + '<ul>'
+                     + ''.join(f'<li>{"<strong>✔ " if o["goed"] else ""}{o["html"] or esc(o["tekst"])}{"</strong>" if o["goed"] else ""}'
+                               + (f'<br><small>Feedback: {o["fb"]}</small>' if o['fb'] else '') + '</li>' for o in v['opties']) + '</ul>'
+                     + ''.join(f'<p><small>{n}: </small></p>{h}' for n, h in (('Feedback bij goed', v['fb_goed']), ('Feedback bij fout', v['fb_fout']), ('Feedback', v['fb_alg'])) if h)
+                     + '</div>' for v in q['vragen'])
+        inhoud += (f'<section id="{q["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
+                   f'<p style="color:#888">Module: {esc(q["module"])} | {"Toets" if q["type"] == "assignment" else "Oefenquiz"}'
+                   f'{"" if q["pub"] else " | niet gepubliceerd"}</p><h2>{esc(q["t"])}</h2>'
+                   f'<p><strong>{q["punten"]:g} punten</strong> | pogingen: {"onbeperkt" if q["pogingen"] == -1 else q["pogingen"]}'
+                   + (f' | tijdslimiet {q["tijd"]} min' if q['tijd'] else '') + f'</p>{q["b"]}{vr}</section>')
+    inhoud = re.sub(r'\$(WIKI_REFERENCE|CANVAS_OBJECT_REFERENCE)\$/(pages|assignments|quizzes)/', '#', inhoud)
+    open(os.path.join(voorbeeld, 'voorbeeld.html'), 'w', encoding='utf-8').write(
+        '<!doctype html><meta charset="utf-8"><title>Voorbeeld ' + esc(TITEL) + '</title>'
+        '<body style="font-family:Lato,Arial,sans-serif;max-width:1000px;margin:0 auto;padding:24px;background:#fff;color:#2d3b45">'
+        f'<h1>{esc(TITEL)}</h1><p>Voorbeeld van de Canvas-pagina\'s, opdrachten en quizzen. Bestandslinks werken hier niet.</p>{nav}{inhoud}</body>')
+    print('Voorbeeld:', os.path.join(voorbeeld, 'voorbeeld.html'))
+
+if api_uit:
+    SOORT = {'WikiPage': 'pagina', 'Assignment': 'opdracht', 'Quizzes::Quiz': 'quiz', 'Attachment': 'bestand',
+             'ExternalUrl': 'link', 'ContextModuleSubHeader': 'kop'}
+    bp = {
+        'bouwplan': 1, 'titel': TITEL,
+        'bestanden': [{'sleutel': i, 'canvas_pad': k, 'pad': src} for k, (i, src) in bestanden.items()],
+        'paginas': [{'sleutel': p['id'], 'titel': p['t'], 'html': p['b'], 'gepubliceerd': p['pub'], 'voorpagina': p['voor']} for p in paginas],
+        'opdrachten': [{'sleutel': o['id'], 'titel': o['t'], 'html': o['b'], 'punten': o['punten'], 'inleveren': o['inleveren'],
+                        'deadline': o['due'] and o['due'] + 'Z', 'gepubliceerd': o['pub']} for o in opdrachten],
+        'quizzen': [{'sleutel': q['id'], 'titel': q['t'], 'html': q['b'], 'soort': q['type'], 'pogingen': q['pogingen'],
+                     'tijdslimiet': q['tijd'], 'schudden': q['schudden'], 'antwoorden_tonen': q['tonen'],
+                     'deadline': q['due'] and q['due'] + 'Z', 'gepubliceerd': q['pub'],
+                     'vragen': [{'naam': v['naam'], 'type': v['type'], 'tekst': v['tekst'], 'punten': v['punten'],
+                                 'feedback_goed': v['fb_goed'], 'feedback_fout': v['fb_fout'], 'feedback': v['fb_alg'],
+                                 'opties': [{'tekst': o['tekst'], 'html': o['html'], 'goed': o['goed'], 'feedback': o['fb']} for o in v['opties']]}
+                                for v in q['vragen']]} for q in quizzen],
+        'modules': [{'titel': t, 'gepubliceerd': pub,
+                     'items': [{'soort': SOORT[ty], 'titel': tt, 'ref': ref, 'url': url, 'gepubliceerd': ipub, 'inspringen': ind}
+                               for ty, tt, ref, url, ipub, ind in its]} for t, its, pub in modules],
+    }
+    os.makedirs(os.path.dirname(api_uit), exist_ok=True)
+    json.dump(bp, open(api_uit, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'BOUWPLAN KLAAR: {api_uit}')
+    print(f'{len(modules)} modules, {len(paginas)} pagina\'s, {len(opdrachten)} opdrachten, {len(quizzen)} quizzen, '
+          f'{len(bestanden)} bestanden, {len(links)} externe links')
+    if lu_teller[0]: print(f'Leeruitkomsten: {lu_teller[0]} (elk met gedrag, inhoud en context)')
+    for w in dict.fromkeys(waarsch): print('LET OP:', w)
+    print('Voer het uit met de tool canvas_bouwplan_uitvoeren van de Canvas-MCP-server.')
+    schrijf_voorbeeld()
+    sys.exit(0)
 
 # ---------------------------------------------------------------- XML
 NS = ('xmlns="http://canvas.instructure.com/xsd/cccv1p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
@@ -703,6 +833,7 @@ print(f'{len(modules)} modules, {len(paginas)} pagina\'s, {len(opdrachten)} opdr
 for t, its, pub in modules:
     print(f'  - {t}: {len(its)} items' + ('' if pub else ' (NIET GEPUBLICEERD)'))
 if voor: print(f'Voorpagina: {voor[0]["t"]}')
+if lu_teller[0]: print(f'Leeruitkomsten: {lu_teller[0]} (elk met gedrag, inhoud en context)')
 for o in opdrachten:
     print(f'Opdracht: {o["t"]} ({o["punten"]:g} punten, inleveren: {", ".join(o["inleveren"])}'
           + (f', deadline {o["due"]} UTC' if o['due'] else '') + ('' if o['pub'] else ', niet gepubliceerd') + ')')
@@ -716,36 +847,4 @@ for w in dict.fromkeys(waarsch): print('LET OP:', w)
 print('Controle: zip, XML, verwijzingen, interne links' + (', opdrachten en quizvragen' if opdrachten or quizzen else '') + ' in orde.')
 
 # ---------------------------------------------------------------- voorbeeld
-if voorbeeld:
-    os.makedirs(voorbeeld, exist_ok=True)
-    nav = ''.join(f'<h3>{esc(t)}</h3><ul>' + ''.join(
-        (f'<li><a href="#{r}">{esc(tt)}</a>{" (opdracht)" if ty == "Assignment" else " (quiz)" if ty == "Quizzes::Quiz" else ""}</li>' if ty in ('WikiPage', 'Assignment', 'Quizzes::Quiz') else f'<li><em>{esc(tt)}</em> ({ty})</li>')
-        for ty, tt, r, u, _, _ in its) + '</ul>' for t, its, _ in modules)
-    inhoud = ''.join(f'<section id="{p["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
-                     f'<p style="color:#888">Module: {esc(p["module"])} | Pagina: {esc(p["t"])}{"" if p["pub"] else " | niet gepubliceerd"}</p>'
-                     + p['b'] + '</section>' for p in paginas)
-    for o in opdrachten:
-        inhoud += (f'<section id="{o["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
-                   f'<p style="color:#888">Module: {esc(o["module"])} | Opdracht{"" if o["pub"] else " | niet gepubliceerd"}</p>'
-                   f'<h2>{esc(o["t"])}</h2><p><strong>{o["punten"]:g} punten</strong> | inleveren: {esc(", ".join(o["inleveren"]))}'
-                   + (f' | deadline {o["due"]} UTC' if o['due'] else '') + f'</p>{o["b"]}</section>')
-    for q in quizzen:
-        vr = ''.join(f'<div style="border:2px solid #ECE7F9;border-radius:12px;padding:12px 18px;margin:12px 0">'
-                     f'<p style="color:#888">{esc(v["naam"])} | {SOORTNAAM[v["type"]]} | {v["punten"]:g} punt(en)</p>{v["tekst"]}'
-                     + ('<p><em>De docent beoordeelt het antwoord.</em></p>' if v['type'] == 'essay_question' else '')
-                     + ('<p>Goede antwoorden (hoofdletters tellen niet mee):</p>' if v['type'] == 'short_answer_question' else '') + '<ul>'
-                     + ''.join(f'<li>{"<strong>✔ " if o["goed"] else ""}{o["html"] or esc(o["tekst"])}{"</strong>" if o["goed"] else ""}'
-                               + (f'<br><small>Feedback: {o["fb"]}</small>' if o['fb'] else '') + '</li>' for o in v['opties']) + '</ul>'
-                     + ''.join(f'<p><small>{n}: </small></p>{h}' for n, h in (('Feedback bij goed', v['fb_goed']), ('Feedback bij fout', v['fb_fout']), ('Feedback', v['fb_alg'])) if h)
-                     + '</div>' for v in q['vragen'])
-        inhoud += (f'<section id="{q["id"]}" style="margin:40px 0;border-top:4px dashed #ccc;padding-top:20px">'
-                   f'<p style="color:#888">Module: {esc(q["module"])} | {"Toets" if q["type"] == "assignment" else "Oefenquiz"}'
-                   f'{"" if q["pub"] else " | niet gepubliceerd"}</p><h2>{esc(q["t"])}</h2>'
-                   f'<p><strong>{q["punten"]:g} punten</strong> | pogingen: {"onbeperkt" if q["pogingen"] == -1 else q["pogingen"]}'
-                   + (f' | tijdslimiet {q["tijd"]} min' if q['tijd'] else '') + f'</p>{q["b"]}{vr}</section>')
-    inhoud = re.sub(r'\$(WIKI_REFERENCE|CANVAS_OBJECT_REFERENCE)\$/(pages|assignments|quizzes)/', '#', inhoud)
-    open(os.path.join(voorbeeld, 'voorbeeld.html'), 'w', encoding='utf-8').write(
-        '<!doctype html><meta charset="utf-8"><title>Voorbeeld ' + esc(TITEL) + '</title>'
-        '<body style="font-family:Lato,Arial,sans-serif;max-width:1000px;margin:0 auto;padding:24px;background:#fff;color:#2d3b45">'
-        f'<h1>{esc(TITEL)}</h1><p>Voorbeeld van de Canvas-pagina\'s, opdrachten en quizzen. Bestandslinks werken hier niet.</p>{nav}{inhoud}</body>')
-    print('Voorbeeld:', os.path.join(voorbeeld, 'voorbeeld.html'))
+schrijf_voorbeeld()

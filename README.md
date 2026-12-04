@@ -53,6 +53,6 @@ Wil je het in een **bestaande cursus** zetten? Kies dan *Specifieke inhoud selec
 
 ## Direct in Canvas zetten (optioneel)
 
-Wil je niet zelf importeren? Met de **Canvas-MCP-server** zet Claude alles direct in je eigen cursussen, met je eigen Canvas-token. Hij kan ook pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
+Wil je niet zelf importeren? Met de **Canvas-MCP-server** zet Claude alles direct in je eigen cursussen, met je eigen Canvas-token: modules, pagina's, opdrachten en toetsen als New Quizzes. Er komt dan geen zip aan te pas. Hij kan ook pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
 
 Installeren en gebruiken: zie [canvas-mcp](canvas-mcp/README.md).

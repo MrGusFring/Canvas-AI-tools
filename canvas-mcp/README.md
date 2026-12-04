@@ -4,10 +4,10 @@ Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je hoef
 
 ## Wat kan het?
 
+- Een **hele cursus of les in één keer** in Canvas zetten: modules, pagina's, opdrachten, toetsen met vragen, bestanden, links en kopjes. Toetsen worden **New Quizzes**; klassieke quizzen kan ook, als je daarom vraagt. De skill maakt daarvoor een bouwplan; er komt geen zip aan te pas.
+- Losse onderdelen maken of bijwerken: een pagina, opdracht, quiz of bestand.
+- Pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
 - Je cursussen en de inhoud ervan bekijken.
-- Pagina's maken of bijwerken, bijvoorbeeld de pagina's van de cursustemplate invullen.
-- Modules maken en daar pagina's, links en kopjes in zetten.
-- Een zip van de skill importeren in een cursus.
 
 Het werkt met **je eigen toegangstoken**, dus alleen in cursussen waar jij docent bent. Berichten, cijfers, studentgegevens en verwijderen zitten er bewust niet in. In een cursus met studenten, en bij het overschrijven van een pagina, vraagt Claude eerst om akkoord. Nieuwe pagina's en modules staan standaard op niet gepubliceerd.
 
@@ -39,6 +39,6 @@ Start een nieuwe chat of sessie en vraag bijvoorbeeld:
 
 > Vul in cursus 12345 de pagina Leeruitkomsten in met de leeruitkomsten van deze les.
 
-> Importeer deze zip in mijn sandbox.
+> Zet deze les met de opdracht en de toets in mijn sandbox.
 
 Begin altijd in een **sandbox of testcursus zonder studenten**. Deel je token nooit en zet het niet in een chat of document.
