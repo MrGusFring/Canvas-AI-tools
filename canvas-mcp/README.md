@@ -38,12 +38,16 @@ Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar
 
 ### 2. Installeer de koppeling
 
-**Claude-app**
+- Gebruik je de **gewone chat** in de Claude-app op je computer? Download dan het `.mcpb`-bestand en dubbelklik erop. In de gewone chat kan Claude niets op je computer installeren.
+- Gebruik je **Claude Code** of de **Code-tab**? Plak dan de link van deze repo in de chat en laat Claude het installeren.
+- In de browser (claude.ai) werkt de koppeling niet. Gebruik daarvoor de Claude-app op je computer.
+
+**Gewone chat in de Claude-app**
 1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
 2. Dubbelklik op het bestand en klik op *Installeren*.
 3. Plak je token in het veld dat de app toont. Het Canvas-adres kun je laten staan.
 
-**Claude Code op een Mac**
+**Claude Code of de Code-tab (Mac)**
 
 Plak dit in Claude Code:
 

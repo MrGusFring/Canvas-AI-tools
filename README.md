@@ -34,7 +34,7 @@ Claude stelt je eerst een paar korte vragen en laat de indeling zien voordat hij
 
 ### Stap 1: de skill
 
-**Claude-app**
+**Gewone chat in de Claude-app**
 1. Download [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
 2. Ga in Claude naar *Instellingen > Mogelijkheden > Skills* en upload het bestand.
 3. Zet daar ook *code-uitvoering* aan.
@@ -55,7 +55,18 @@ De koppeling gebruikt een **toegangstoken**. Dat is een soort sleutel waarmee Cl
 
 Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar het token goed en deel het met niemand.
 
-**2b. Installeer de koppeling in de Claude-app**
+**2b. Installeer de koppeling**
+
+Hoe je installeert, hangt af van waar je Claude gebruikt:
+
+| Waar gebruik je Claude? | Zo installeer je de koppeling |
+|---|---|
+| De **gewone chat** in de Claude-app op je computer | Download het `.mcpb`-bestand en dubbelklik erop (zie hieronder). Claude kan in de gewone chat niets op je computer installeren. |
+| **Claude Code** of de **Code-tab** van de Claude-app | Plak de link van deze repo in de chat en vraag Claude om de koppeling te installeren (zie verderop). |
+
+In de browser (claude.ai) werkt de koppeling niet. Gebruik daarvoor de Claude-app op je computer.
+
+**In de gewone chat (Claude-app)**
 
 1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
 2. Dubbelklik op het gedownloade bestand. De Claude-app opent een venster *Canvas voor docenten*.
@@ -66,7 +77,7 @@ Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar
 
 Later je token vervangen, bijvoorbeeld als het verloopt? Ga naar *Instellingen > Extensies > Canvas voor docenten > Configureren*.
 
-**Gebruik je Claude Code op een Mac? Doe dan dit in plaats van 2b:**
+**In Claude Code of de Code-tab (Mac)**
 
 1. Plak dit in Claude Code:
 
