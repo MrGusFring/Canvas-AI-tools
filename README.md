@@ -50,3 +50,9 @@ Je krijgt een zip-bestand. Pak dat **niet** uit.
 5. Bekijk alles en maak elke toets één keer in *Studentweergave*.
 
 Wil je het in een **bestaande cursus** zetten? Kies dan *Specifieke inhoud selecteren* en vink alleen aan wat je nodig hebt.
+
+## Direct in Canvas zetten (optioneel)
+
+Wil je niet zelf importeren? Met de **Canvas-MCP-server** zet Claude alles direct in je eigen cursussen, met je eigen Canvas-token. Hij kan ook pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
+
+Installeren en gebruiken: zie [canvas-mcp](canvas-mcp/README.md).

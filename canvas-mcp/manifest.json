@@ -1,0 +1,89 @@
+{
+  "manifest_version": "0.2",
+  "name": "canvas-mcp",
+  "display_name": "Canvas voor docenten",
+  "version": "0.1.0",
+  "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen: pagina's, modules en complete cursus-zips.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Kan cursusinhoud lezen, pagina's en modules maken of bijwerken, en een zip van de skill canvas-cursus-zip importeren. Geen berichten, cijfers, studentgegevens of verwijderen. In een cursus met studenten, en bij overschrijven, vraagt Claude eerst om akkoord.",
+  "author": {
+    "name": "Nawfel Mouloudi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrGusFring/CanvasConversionSkill"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "CANVAS_URL": "${user_config.canvas_url}",
+        "CANVAS_TOKEN": "${user_config.canvas_token}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "canvas_cursussen",
+      "description": "Toont je cursussen als docent."
+    },
+    {
+      "name": "canvas_cursus_inhoud",
+      "description": "Toont modules en pagina's van een cursus."
+    },
+    {
+      "name": "canvas_pagina_lezen",
+      "description": "Leest een pagina."
+    },
+    {
+      "name": "canvas_pagina_opslaan",
+      "description": "Maakt of werkt een pagina bij."
+    },
+    {
+      "name": "canvas_module_maken",
+      "description": "Maakt een module."
+    },
+    {
+      "name": "canvas_module_item_toevoegen",
+      "description": "Zet een pagina, link of kop in een module."
+    },
+    {
+      "name": "canvas_zip_importeren",
+      "description": "Importeert een cursus-zip in een cursus."
+    },
+    {
+      "name": "canvas_import_status",
+      "description": "Toont hoe ver een import is."
+    }
+  ],
+  "user_config": {
+    "canvas_url": {
+      "type": "string",
+      "title": "Canvas-adres",
+      "description": "Laat staan voor Summa. Werk je op een andere school? Vul dan het Canvas-adres van die school in.",
+      "required": false,
+      "default": "https://summacollege.instructure.com"
+    },
+    "canvas_token": {
+      "type": "string",
+      "title": "Toegangstoken",
+      "description": "Maak het aan in Canvas: Account > Instellingen > Nieuw toegangstoken. Het wordt veilig op je computer bewaard.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
