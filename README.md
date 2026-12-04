@@ -1,65 +1,94 @@
-# Lesmateriaal in Canvas zetten met AI
+# Lesmateriaal in Canvas zetten met Claude
 
-Deze skill zet je lesmateriaal om naar een bestand dat je in één keer in **Canvas** importeert. Lesmateriaal omzetten naar een volledig ingerichte Canvas cursus. Je gebruikt hem met Claude of ChatGPT.
+Zet je lesmateriaal met **Claude** om naar een ingerichte **Canvas**-cursus. Je praat gewoon in de chat. Claude maakt de pagina's, opdrachten en toetsen, en zet ze in je cursus.
+
+Je hoeft niets te weten van techniek of AI.
+
+## Twee onderdelen: de werkwijze en de koppeling
+
+Je installeert twee dingen. Ze doen elk iets anders.
+
+| | **De skill** | **De Canvas-koppeling** |
+|---|---|---|
+| Wat is het? | De **werkwijze**: een handleiding voor Claude | De **bezorger**: een verbinding tussen Claude en jouw Canvas |
+| Wat doet het? | Leest je lesmateriaal, stelt je vragen, maakt de indeling, schrijft de pagina's in de Summa-stijl, formuleert leeruitkomsten en controleert de toetsvragen | Zet alles in je Canvas-cursus: pagina's, modules, opdrachten, toetsen en bestanden |
+| Zonder het andere? | Je krijgt een zip-bestand dat je zelf in Canvas importeert | Claude kan losse dingen maken, maar zonder vaste werkwijze, opmaak en controles |
+
+Vergelijk het met een keuken. De skill is het **recept**: het zorgt dat het eten goed en altijd hetzelfde wordt. De koppeling is de **bezorger**: die brengt het naar je cursus.
+
+**Kort: installeer allebei.** Voor een kleine klus, zoals "maak een opdracht van 10 punten", is de koppeling genoeg. Voor lesmateriaal omzetten naar een les of cursus heb je ook de skill nodig.
 
 ## Wat kun je ermee?
 
 - Je zet **Word, PowerPoint, PDF, een website of een e-learning** om naar Canvas.
 - Je kiest wat je maakt: **één pagina**, **één les**, **een lessenreeks** of **een hele cursus**.
-- Je krijgt **pagina's** in de Summa-huisstijl, **bestanden** om te downloaden en **links**, netjes in modules.
-- **Opdrachten** waarin studenten iets inleveren, met punten en een deadline.
-- **Toetsen en zelftests** die Canvas zelf nakijkt: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen.
+- **Pagina's** in de Summa-huisstijl, met **leeruitkomsten**.
+- **Opdrachten** waarin studenten iets inleveren, met punten en deadline.
+- **Toetsen en zelftests** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen.
+- **Bestanden** om te downloaden en **links**, netjes in modules.
+- De pagina's van de **cursustemplate** invullen, zoals Leeruitkomsten en Planning.
 
-Je hoeft niets te weten van techniek. De AI stelt je eerst een paar korte vragen en laat de indeling zien voordat hij begint.
+Claude stelt je eerst een paar korte vragen en laat de indeling zien voordat hij iets maakt.
 
 ## Installeren
 
-### Claude Code of de Code-tab van de Claude-app
+### Stap 1: de skill
+
+**Claude-app**
+1. Download [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
+2. Ga in Claude naar *Instellingen > Mogelijkheden > Skills* en upload het bestand.
+3. Zet daar ook *code-uitvoering* aan.
+
+**Claude Code**
+
 Plak dit in de chat:
 
 > Installeer de skill uit https://github.com/MrGusFring/Canvas-AI-tools
 
-### Claude (claude.ai of de Claude-app)
-1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
-2. Ga in Claude naar *Instellingen > Mogelijkheden > Skills* en upload het bestand.
-3. Zet daar ook code-uitvoering aan.
+### Stap 2: de Canvas-koppeling
 
-### ChatGPT
-1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
-2. Upload het in de chat, samen met je lesmateriaal.
-3. Typ: *Dit is een skill. Pak hem uit, lees SKILL.md en volg die stappen om mijn lesmateriaal om te zetten naar een Canvas-zip.*
+1. Maak in Canvas een **toegangstoken**: *Account > Instellingen > + Nieuw toegangstoken*. Kopieer het meteen.
+2. Installeer de koppeling en vul daar je token in. Dat staat stap voor stap in [de uitleg van de koppeling](canvas-mcp/README.md).
+
+Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster. Daar wordt het veilig bewaard.
 
 ## Gebruiken
 
-Voeg je materiaal toe en vraag bijvoorbeeld:
+### Welke cursus?
 
-> Maak hier een Canvas-cursus van.
+Claude moet weten in welke cursus hij werkt:
 
-> Zet deze les om naar één Canvas-pagina.
+- **Plak de link van je cursus** uit de adresbalk van je browser. Dat is het makkelijkst.
+- Of vraag: *"Welke Canvas-cursussen heb ik?"* en kies er een.
+- Of noem de naam: *"Zet dit in mijn sandbox."*
 
-> Maak van de zelftest een Canvas-quiz en van de eindopdracht een inleveropdracht.
+**Test altijd eerst in je sandbox.**
 
-Je krijgt een zip-bestand. Pak dat **niet** uit.
+### Voorbeelden
 
-## Importeren in Canvas
+Voeg je lesmateriaal toe aan de chat en vraag bijvoorbeeld:
 
-1. Maak een **lege testcursus**. Importeer nooit meteen in een cursus met studenten.
-2. Ga naar *Instellingen > Cursusinhoud importeren*.
-3. Kies *Canvas-cursusexportpakket* en selecteer de zip.
-4. Kies *Alle inhoud* en start de import.
-5. Bekijk alles en maak elke toets één keer in *Studentweergave*.
+> Maak hier een les van in mijn sandbox, met een opdracht en een toets.
 
-Wil je het in een **bestaande cursus** zetten? Kies dan *Specifieke inhoud selecteren* en vink alleen aan wat je nodig hebt.
+> Zet deze vijf lessen als cursus in mijn sandbox. Maak van de zelftests oefentoetsen.
 
-## Direct in Canvas zetten (optioneel, alleen in Claude)
+> Vul de pagina Leeruitkomsten in met de leeruitkomsten van deze module.
 
-Wil je niet zelf importeren? Installeer dan ook de **Canvas-koppeling** (een MCP-server). Claude zet alles dan direct in je eigen cursussen, met je eigen Canvas-token:
+Kijk alles na en maak elke toets één keer in *Studentweergave*. Publiceer pas daarna.
 
-- complete lessen en cursussen, met pagina's, modules en bestanden;
-- opdrachten met punten en deadline;
-- toetsen als New Quizzes;
-- de pagina's van de cursustemplate invullen, zoals Leeruitkomsten en Planning.
+## Veilig werken
 
-Welke cursus? Plak de link van je cursus in de chat, of vraag *"Welke Canvas-cursussen heb ik?"*. Test altijd eerst in je sandbox.
+- Claude werkt met **jouw eigen token**, dus alleen in cursussen waar jij docent bent.
+- Nieuwe inhoud staat standaard op **niet gepubliceerd**.
+- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt Claude **eerst om akkoord**.
+- Claude kan **geen** berichten sturen, cijfers geven of bekijken, studentgegevens bekijken of iets verwijderen.
 
-Installeren, voorbeelden en wat wel en niet kan: zie [canvas-mcp](canvas-mcp/README.md).
+## Zonder koppeling: zelf importeren
+
+Heb je alleen de skill? Dan maakt Claude een **zip-bestand**. Pak dat niet uit, maar importeer het zo:
+
+1. Ga in een **lege testcursus** naar *Instellingen > Cursusinhoud importeren*.
+2. Kies *Canvas-cursusexportpakket* en selecteer de zip.
+3. Kies *Alle inhoud* en start de import.
+
+Toetsen worden dan klassieke quizzen. Zie je bij het importeren het vinkje *Bestaande quizzen importeren als New Quizzes*? Zet het aan, dan worden het New Quizzes.

@@ -2,7 +2,7 @@
 
 Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je hoeft geen zip meer te importeren. Je praat gewoon in de chat, en Claude maakt het in Canvas.
 
-Het werkt in **Claude** (de Claude-app en Claude Code), niet in ChatGPT. In ChatGPT gebruik je de skill en importeer je de zip zelf.
+Het werkt in **Claude**: de Claude-app en Claude Code. Gebruik de koppeling samen met de skill; die zorgt voor de werkwijze, de Summa-opmaak en de controles. Zie de [hoofdpagina](../README.md) voor het verschil.
 
 ## Wat kun je ermee?
 
