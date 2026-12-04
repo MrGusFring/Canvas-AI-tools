@@ -47,7 +47,7 @@ Plak dit in de chat:
 
 ### Stap 2: de Canvas-koppeling
 
-1. Maak in Canvas een **toegangstoken**: *Account > Instellingen > + Nieuw toegangstoken*. Kopieer het meteen.
+1. Canvas token vraag je aan in Topdesk of via het servicepunt
 2. Installeer de koppeling en vul daar je token in. Dat staat stap voor stap in [de uitleg van de koppeling](canvas-mcp/README.md).
 
 Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster. Daar wordt het veilig bewaard.
