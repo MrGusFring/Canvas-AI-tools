@@ -2,7 +2,9 @@
 
 Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je hoeft geen zip meer te importeren. Je praat gewoon in de chat, en Claude maakt het in Canvas.
 
-Het werkt in **Claude**: de Claude-app en Claude Code. Gebruik de koppeling samen met de skill; die zorgt voor de werkwijze, de Summa-opmaak en de controles. Zie de [hoofdpagina](../README.md) voor het verschil.
+Het werkt in **Claude**: de Claude-app en Claude Code. Meer heb je niet nodig. Laat Claude lesmateriaal maken van je bestanden, en laat het daarna via de koppeling naar Canvas sturen.
+
+De **skill** is optioneel. Gebruik die als je een vaste werkwijze wilt, met Summa-opmaak en controles op leeruitkomsten en toetsvragen. Zie de [hoofdpagina](../README.md).
 
 ## Wat kun je ermee?
 
@@ -12,7 +14,7 @@ Het werkt in **Claude**: de Claude-app en Claude Code. Gebruik de koppeling same
 - Een pagina lezen, bijvoorbeeld uit de cursustemplate.
 
 **Maken en bijwerken**
-- Een **complete les of cursus in één keer**, vanuit je lesmateriaal.
+- Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met Claude hebt gemaakt.
 - **Pagina's** in de Summa-stijl, met leeruitkomsten.
 - **Modules**, met kopjes en links.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.
