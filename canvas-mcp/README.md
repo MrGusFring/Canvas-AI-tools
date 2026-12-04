@@ -20,14 +20,14 @@ In Canvas: *Account > Instellingen > + Nieuw toegangstoken*. Geef een doel en ee
 ## Installeren
 
 ### Claude-app
-1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/CanvasConversionSkill/raw/main/canvas-mcp/canvas-mcp.mcpb).
+1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
 2. Dubbelklik op het bestand en klik op *Installeren*.
 3. Plak je token. Het Canvas-adres kun je laten staan.
 
 ### Claude Code op een Mac
 Plak dit in Claude Code:
 
-> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/CanvasConversionSkill en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
+> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
 
 Of doe het zelf: download de repo en voer `canvas-mcp/installeren-mac.sh` uit in de Terminal. Het token komt in de sleutelhanger van je Mac.
 

@@ -17,15 +17,15 @@ Je hoeft niets te weten van techniek. De AI stelt je eerst een paar korte vragen
 ### Claude Code of de Code-tab van de Claude-app
 Plak dit in de chat:
 
-> Installeer de skill uit https://github.com/MrGusFring/CanvasConversionSkill
+> Installeer de skill uit https://github.com/MrGusFring/Canvas-AI-tools
 
 ### Claude (claude.ai of de Claude-app)
-1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/CanvasConversionSkill/raw/main/canvas-cursus-zip.skill).
+1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
 2. Ga in Claude naar *Instellingen > Mogelijkheden > Skills* en upload het bestand.
 3. Zet daar ook code-uitvoering aan.
 
 ### ChatGPT
-1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/CanvasConversionSkill/raw/main/canvas-cursus-zip.skill).
+1. Download het bestand [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
 2. Upload het in de chat, samen met je lesmateriaal.
 3. Typ: *Dit is een skill. Pak hem uit, lees SKILL.md en volg die stappen om mijn lesmateriaal om te zetten naar een Canvas-zip.*
 
