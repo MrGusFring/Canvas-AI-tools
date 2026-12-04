@@ -1,0 +1,99 @@
+{
+  "titel": "Voorbeeldcursus Mediawijsheid",
+  "code": "MW-1",
+  "bronvermelding": "<p>Voorbeeldinhoud voor de skill canvas-cursus-zip.</p>",
+  "modules": [
+    {
+      "titel": "Start",
+      "items": [
+        {
+          "type": "pagina",
+          "key": "welkom",
+          "titel": "Welkom",
+          "voorpagina": true,
+          "html": "<div data-blok=\"kaart\"><h3>Zo werkt deze cursus</h3><p>Elke week heeft een eigen module. Begin bij <a href=\"pagina:week1\">week 1</a>.</p></div>"
+        }
+      ]
+    },
+    {
+      "titel": "Week 1: Nepnieuws herkennen",
+      "items": [
+        {
+          "type": "pagina",
+          "key": "week1",
+          "titel": "Week 1: Nepnieuws herkennen",
+          "html": "<h3>Lesdoelen</h3><ul><li>Je herkent drie kenmerken van nepnieuws.</li></ul><div data-blok=\"tip\"><p>Twijfel je? Zoek het bericht op bij een tweede bron.</p></div><h3>Vraag</h3><p>Een bericht heeft geen bron en een schreeuwerige kop. Is het betrouwbaar?</p><ul><li>ja</li><li>nee</li></ul><details><summary>Bekijk het antwoord</summary><p><strong>Goed:</strong> nee. Geen bron en een schreeuwerige kop zijn waarschuwingssignalen.</p></details><p>Test jezelf met de <a href=\"quiz:zelftest1\">zelftest</a>.</p>"
+        },
+        {
+          "type": "kop",
+          "titel": "Opdracht en zelftest"
+        },
+        {
+          "type": "opdracht",
+          "key": "factcheck",
+          "titel": "Opdracht: Check een nieuwsbericht",
+          "punten": 10,
+          "inleveren": [
+            "online_text_entry"
+          ],
+          "deadline": "2027-01-15 17:00",
+          "html": "<p>Kies een opvallend nieuwsbericht. Noem drie dingen die je hebt gecontroleerd en je conclusie.</p>"
+        },
+        {
+          "type": "quiz",
+          "key": "zelftest1",
+          "titel": "Zelftest week 1",
+          "soort": "oefen",
+          "pogingen": -1,
+          "html": "<p>Oefen met de stof van week 1. Deze quiz telt niet mee.</p>",
+          "vragen": [
+            {
+              "type": "meerkeuze",
+              "tekst": "Welk kenmerk wijst op nepnieuws?",
+              "opties": [
+                {
+                  "tekst": "Een schreeuwerige kop zonder bron",
+                  "goed": true,
+                  "feedback": "Klopt, dat is een waarschuwingssignaal."
+                },
+                {
+                  "tekst": "Een artikel met bronvermelding"
+                },
+                {
+                  "tekst": "Een bericht van een bekende nieuwsredactie"
+                }
+              ]
+            },
+            {
+              "type": "juist_onjuist",
+              "tekst": "Als veel mensen een bericht delen, is het waar.",
+              "antwoord": false,
+              "feedback": "Hoe vaak iets gedeeld wordt, zegt niets over of het klopt."
+            }
+          ]
+        },
+        {
+          "type": "kop",
+          "titel": "Verdieping"
+        },
+        {
+          "type": "link",
+          "titel": "Factcheck-tips (voorbeeldlink)",
+          "url": "https://example.com"
+        }
+      ]
+    },
+    {
+      "titel": "Voor docenten",
+      "gepubliceerd": false,
+      "items": [
+        {
+          "type": "pagina",
+          "key": "docent",
+          "titel": "Docentenhandleiding",
+          "html": "<p>Bespreek in week 1 een actueel voorbeeld van nepnieuws.</p>"
+        }
+      ]
+    }
+  ]
+}
