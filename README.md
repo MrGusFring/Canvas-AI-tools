@@ -34,12 +34,12 @@ Claude stelt je eerst een paar korte vragen en laat de indeling zien voordat hij
 
 ### Stap 1: de skill
 
-**Gewone chat in de Claude-app**
+**Gewone chat (Claude-app of claude.ai)**
 1. Download [canvas-cursus-zip.skill](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-cursus-zip.skill).
 2. Ga in Claude naar *Instellingen > Mogelijkheden > Skills* en upload het bestand.
 3. Zet daar ook *code-uitvoering* aan.
 
-**Claude Code**
+**Claude Code of de Code-tab**
 
 Plak dit in de chat:
 
