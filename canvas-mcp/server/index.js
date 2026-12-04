@@ -10,6 +10,7 @@
  * Instellingen (omgevingsvariabelen):
  *   CANVAS_URL    optioneel; standaard https://summacollege.instructure.com
  *   CANVAS_TOKEN  je eigen toegangstoken (bij Summa aan te vragen via Topdesk of het servicepunt)
+ *   CANVAS_TOKEN_BESTAND  alleen Windows: versleuteld tokenbestand van installeren-windows.ps1
  *
  * Geen extra pakketten nodig: alleen Node 18 of nieuwer.
  */
@@ -19,14 +20,14 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.3.0';
+const VERSIE = '0.3.1';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 // ------------------------------------------------------------------ instellingen
 function instellingen() {
   let url = (process.env.CANVAS_URL || STANDAARD_URL).trim().replace(/\/+$/, '');
-  const token = (process.env.CANVAS_TOKEN || '').trim();
+  const token = (process.env.CANVAS_TOKEN || tokenUitBestand()).trim();
   if (url && !/^https?:\/\//.test(url)) url = 'https://' + url;
   url = url.replace(/\/api\/v1$/, '');
   if (!url || !token) throw new Fout('Er is nog geen Canvas-token ingesteld. Vul bij de installatie je toegangstoken in.');
@@ -36,6 +37,23 @@ function instellingen() {
 }
 
 class Fout extends Error {}
+
+// Op Windows bewaart het installatiescript het token versleuteld (Windows DPAPI), zodat alleen
+// jouw Windows-account het kan lezen. CANVAS_TOKEN_BESTAND wijst naar dat bestand.
+let tokenCache = null;
+function tokenUitBestand() {
+  if (tokenCache !== null) return tokenCache;
+  tokenCache = '';
+  const f = process.env.CANVAS_TOKEN_BESTAND;
+  if (!f || process.platform !== 'win32' || !fs.existsSync(f)) return tokenCache;
+  const ps = "$s = (Get-Content -Raw -LiteralPath $env:CANVAS_TOKEN_BESTAND).Trim() | ConvertTo-SecureString; " +
+    "[System.Net.NetworkCredential]::new('', $s).Password";
+  try {
+    tokenCache = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps],
+      { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch { tokenCache = ''; }
+  return tokenCache;
+}
 
 // ------------------------------------------------------------------ Canvas-API
 async function api(methode, pad, data, opties = {}) {

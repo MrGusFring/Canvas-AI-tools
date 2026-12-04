@@ -47,13 +47,20 @@ Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar
 2. Dubbelklik op het bestand en klik op *Installeren*.
 3. Plak je token in het veld dat de app toont. Het Canvas-adres kun je laten staan.
 
-**Claude Code of de Code-tab (Mac)**
+**Claude Code of de Code-tab (Windows en Mac)**
 
 Plak dit in Claude Code:
 
-> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
+> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools. Start het installatiescript in een apart venster (installeren-windows.ps1 op Windows, installeren-mac.sh op een Mac), zodat ik zelf mijn token kan invullen.
 
-Het token komt in de sleutelhanger van je Mac.
+- **Windows:** het token wordt versleuteld opgeslagen met Windows zelf. Alleen jouw Windows-account kan het lezen.
+- **Mac:** het token komt in de sleutelhanger van je Mac.
+
+Zelf doen kan ook. Download de repo en voer het script uit:
+- **Windows** (PowerShell): `powershell -ExecutionPolicy Bypass -File canvas-mcp\installeren-windows.ps1`
+- **Mac** (Terminal): `zsh canvas-mcp/installeren-mac.sh`
+
+Je hebt hiervoor **Node.js** nodig ([nodejs.org](https://nodejs.org)). Het script zegt het als het ontbreekt.
 
 Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster of het installatiescript. Daar wordt het veilig bewaard.
 

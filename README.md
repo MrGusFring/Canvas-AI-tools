@@ -77,15 +77,19 @@ In de browser (claude.ai) werkt de koppeling niet. Gebruik daarvoor de Claude-ap
 
 Later je token vervangen, bijvoorbeeld als het verloopt? Ga naar *Instellingen > Extensies > Canvas voor docenten > Configureren*.
 
-**In Claude Code of de Code-tab (Mac)**
+**In Claude Code of de Code-tab (Windows en Mac)**
 
 1. Plak dit in Claude Code:
 
-   > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
+   > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools. Start het installatiescript in een apart venster (installeren-windows.ps1 op Windows, installeren-mac.sh op een Mac), zodat ik zelf mijn token kan invullen.
 
-2. Er opent een terminal. Druk op **Enter** bij het Canvas-adres.
-3. Plak je token en druk op **Enter**. Plak het daarna nog een keer en druk weer op **Enter**. Je ziet niets tijdens het plakken; dat is normaal.
+2. Er opent een venster. Druk op **Enter** bij het Canvas-adres.
+3. Plak je token en druk op **Enter**.
+   - **Windows:** je ziet sterretjes. Eén keer plakken is genoeg.
+   - **Mac:** je ziet niets tijdens het plakken; dat is normaal. Plak het daarna nog een keer en druk weer op **Enter**.
 4. Je ziet **GELUKT** met je cursussen. Start een **nieuwe sessie** in Claude Code.
+
+Je hebt hiervoor **Node.js** nodig. Ontbreekt het? Dan zegt het script dat. Installeer het via [nodejs.org](https://nodejs.org) en probeer het opnieuw.
 
 Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster of de terminal. Daar wordt het veilig bewaard, in de beveiligde opslag van je computer.
 
