@@ -45,12 +45,40 @@ Plak dit in de chat:
 
 > Installeer de skill uit https://github.com/MrGusFring/Canvas-AI-tools
 
-### Stap 2: de Canvas-koppeling
+### Stap 2: de Canvas-koppeling (MCP-server)
 
-1. Canvas token vraag je aan in Topdesk of via het servicepunt
-2. Installeer de koppeling en vul daar je token in. Dat staat stap voor stap in [de uitleg van de koppeling](canvas-mcp/README.md).
+**Waarvoor is dit?** Zonder koppeling kan Claude niet bij je Canvas. Hij maakt dan een zip-bestand dat je zelf moet importeren. Met de koppeling zet Claude alles **zelf** in je cursus, terwijl je in de chat praat. Technisch heet zo'n koppeling een **MCP-server**: een klein programma op je eigen computer dat Claude met Canvas verbindt.
 
-Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster. Daar wordt het veilig bewaard.
+De koppeling gebruikt een **toegangstoken**. Dat is een soort sleutel waarmee Claude namens jou in Canvas mag werken, alleen in de cursussen waar jij docent bent.
+
+**2a. Vraag een token aan**
+
+Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar het token goed en deel het met niemand.
+
+**2b. Installeer de koppeling in de Claude-app**
+
+1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
+2. Dubbelklik op het gedownloade bestand. De Claude-app opent een venster *Canvas voor docenten*.
+3. Klik op **Installeren**.
+4. Plak je token in het veld **Toegangstoken**. Het veld *Canvas-adres* kun je laten staan.
+5. Klik op **Opslaan** en zet de koppeling **aan**.
+6. Start een **nieuwe chat** en vraag: *"Welke Canvas-cursussen heb ik?"* Zie je je cursussen? Dan werkt het.
+
+Later je token vervangen, bijvoorbeeld als het verloopt? Ga naar *Instellingen > Extensies > Canvas voor docenten > Configureren*.
+
+**Gebruik je Claude Code op een Mac? Doe dan dit in plaats van 2b:**
+
+1. Plak dit in Claude Code:
+
+   > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools en start het installatiescript in een terminal, zodat ik zelf mijn token kan invullen.
+
+2. Er opent een terminal. Druk op **Enter** bij het Canvas-adres.
+3. Plak je token en druk op **Enter**. Plak het daarna nog een keer en druk weer op **Enter**. Je ziet niets tijdens het plakken; dat is normaal.
+4. Je ziet **GELUKT** met je cursussen. Start een **nieuwe sessie** in Claude Code.
+
+Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster of de terminal. Daar wordt het veilig bewaard, in de beveiligde opslag van je computer.
+
+Meer uitleg: zie [de koppeling](canvas-mcp/README.md).
 
 ## Gebruiken
 

@@ -33,13 +33,8 @@ Het werkt in **Claude**: de Claude-app en Claude Code. Gebruik de koppeling same
 
 ## Installeren
 
-### 1. Maak een token in Canvas
-1. Klik in Canvas links op **Account** en dan op **Instellingen**.
-2. Klik bij *Goedgekeurde integraties* op **+ Nieuw toegangstoken**.
-3. Vul een doel in, bijvoorbeeld "Claude", en kies een vervaldatum.
-4. Kopieer het token meteen. Canvas laat het maar één keer zien.
-
-Zie je die knop niet? Dan staat je school het niet toe.
+### 1. Vraag een token aan
+Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar het goed en deel het met niemand.
 
 ### 2. Installeer de koppeling
 

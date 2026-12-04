@@ -9,7 +9,7 @@
  *
  * Instellingen (omgevingsvariabelen):
  *   CANVAS_URL    optioneel; standaard https://summacollege.instructure.com
- *   CANVAS_TOKEN  je eigen toegangstoken (Canvas > Account > Instellingen > Nieuw toegangstoken)
+ *   CANVAS_TOKEN  je eigen toegangstoken (bij Summa aan te vragen via Topdesk of het servicepunt)
  *
  * Geen extra pakketten nodig: alleen Node 18 of nieuwer.
  */
