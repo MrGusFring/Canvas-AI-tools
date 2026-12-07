@@ -1,4 +1,4 @@
-# Installeert de Canvas-MCP-server voor Claude Code op Windows.
+# Installeert de Canvas-MCP-server voor Claude Code en/of Codex (ChatGPT) op Windows.
 # Het token wordt versleuteld opgeslagen met Windows zelf (DPAPI): alleen jouw Windows-account kan het lezen.
 # Opnieuw uitvoeren kan altijd, bijvoorbeeld als je token verloopt.
 #
@@ -11,8 +11,8 @@ $Doel = Join-Path $env:USERPROFILE '.claude\mcp\canvas-mcp'
 $Standaard = 'https://summacollege.instructure.com'
 
 Write-Host ''
-Write-Host 'Canvas voor Claude Code installeren'
-Write-Host '-----------------------------------'
+Write-Host 'Canvas-koppeling installeren (Claude Code en Codex)'
+Write-Host '----------------------------------------------------'
 
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {
@@ -21,6 +21,7 @@ if (-not $node) {
   exit 1
 }
 $claude = Get-Command claude -ErrorAction SilentlyContinue
+$codex = Get-Command codex -ErrorAction SilentlyContinue
 
 try {
   New-Item -ItemType Directory -Force -Path (Join-Path $Doel 'server') -ErrorAction Stop | Out-Null
@@ -51,10 +52,21 @@ if ($claude) {
   & $claude.Source @mcpArgs 2>&1 | Out-Null
   Write-Host ''
   Write-Host 'Toegevoegd aan Claude Code.'
-} else {
+}
+if ($codex) {
+  & $codex.Source mcp remove canvas 2>&1 | Out-Null
+  $cxArgs = @('mcp', 'add', 'canvas', '--env', "CANVAS_TOKEN_BESTAND=$tokenBestand")
+  if ($url) { $cxArgs += @('--env', "CANVAS_URL=$url") }
+  $cxArgs += @('--', $node.Source, $server)
+  & $codex.Source @cxArgs 2>&1 | Out-Null
   Write-Host ''
-  Write-Host 'Claude Code niet gevonden. Voeg de server later toe met:'
+  Write-Host 'Toegevoegd aan Codex (ChatGPT).'
+}
+if (-not $claude -and -not $codex) {
+  Write-Host ''
+  Write-Host 'Claude Code en Codex niet gevonden. Voeg de server later toe met:'
   Write-Host "  claude mcp add --scope user canvas -e CANVAS_TOKEN_BESTAND=`"$tokenBestand`" -- node `"$server`""
+  Write-Host "  codex mcp add canvas --env CANVAS_TOKEN_BESTAND=`"$tokenBestand`" -- node `"$server`""
 }
 
 Write-Host ''
@@ -75,5 +87,5 @@ try {
 }
 
 Write-Host ''
-Write-Host 'Start een nieuwe sessie in Claude Code. Vraag bijvoorbeeld: Welke Canvas-cursussen heb ik?'
+Write-Host 'Start een nieuwe sessie in Claude Code of Codex. Vraag bijvoorbeeld: Welke Canvas-cursussen heb ik?'
 Read-Host 'Druk op Enter om dit venster te sluiten'

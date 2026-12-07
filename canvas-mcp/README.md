@@ -1,8 +1,8 @@
 # Canvas voor docenten (MCP-server)
 
-Hiermee zet Claude lesmateriaal **direct** in je eigen Canvas-cursussen. Je praat gewoon in de chat, en Claude maakt het in Canvas.
+Hiermee zet de AI lesmateriaal **direct** in je eigen Canvas-cursussen. Je praat gewoon in de chat, en het verschijnt in Canvas.
 
-Het werkt in **Claude**: de Claude-app en Claude Code. Meer heb je niet nodig. Laat Claude lesmateriaal maken van je bestanden, en laat het daarna via de koppeling naar Canvas sturen.
+Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. Meer heb je niet nodig.
 
 ## Wat kun je ermee?
 
@@ -12,7 +12,7 @@ Het werkt in **Claude**: de Claude-app en Claude Code. Meer heb je niet nodig. L
 - Een pagina lezen, bijvoorbeeld uit de cursustemplate.
 
 **Maken en bijwerken**
-- Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met Claude hebt gemaakt.
+- Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
 - **Pagina's** in de Summa-stijl, met leeruitkomsten.
 - **Modules**, met kopjes en links.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.
@@ -29,7 +29,7 @@ Het werkt in **Claude**: de Claude-app en Claude Code. Meer heb je niet nodig. L
 **Veiligheid**
 - Je werkt met **je eigen token**, dus alleen in cursussen waar jij docent bent.
 - Nieuwe inhoud staat standaard op **niet gepubliceerd**.
-- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt Claude **eerst om akkoord**.
+- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt de AI **eerst om akkoord**.
 
 ## Installeren
 
@@ -39,17 +39,17 @@ Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar
 ### 2. Installeer de koppeling
 
 - Gebruik je de **gewone chat** in de Claude-app op je computer? Download dan het `.mcpb`-bestand en dubbelklik erop. In de gewone chat kan Claude niets op je computer installeren.
-- Gebruik je **Claude Code** of de **Code-tab**? Plak dan de link van deze repo in de chat en laat Claude het installeren.
-- In de browser (claude.ai) werkt de koppeling niet. Gebruik daarvoor de Claude-app op je computer.
+- Gebruik je **Claude Code**, de **Code-tab** of **ChatGPT Codex**? Plak dan de link van deze repo in de chat en laat het installeren. Het script zet de koppeling in Claude Code en in Codex, als die op je computer staan.
+- In de browser (claude.ai of chatgpt.com) werkt de koppeling niet.
 
 **Gewone chat in de Claude-app**
 1. Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb).
 2. Dubbelklik op het bestand en klik op *Installeren*.
 3. Plak je token in het veld dat de app toont. Het Canvas-adres kun je laten staan.
 
-**Claude Code of de Code-tab (Windows en Mac)**
+**Claude Code, de Code-tab of ChatGPT Codex (Windows en Mac)**
 
-Plak dit in Claude Code:
+Plak dit in de chat:
 
 > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools. Start het installatiescript in een apart venster (installeren-windows.ps1 op Windows, installeren-mac.sh op een Mac), zodat ik zelf mijn token kan invullen.
 
@@ -68,17 +68,17 @@ Het Canvas-adres staat standaard op `https://summacollege.instructure.com`. Op e
 
 ## Welke cursus?
 
-Claude moet weten in welke cursus hij werkt. Dat kan op drie manieren:
+De AI moet weten in welke cursus hij werkt. Dat kan op drie manieren:
 
 1. **Plak de link van je cursus.** Open de cursus in Canvas en kopieer het adres uit de adresbalk, bijvoorbeeld `https://summacollege.instructure.com/courses/12345`. Dit is het makkelijkst en het zekerst.
 2. **Vraag om een overzicht:** *"Welke Canvas-cursussen heb ik?"* Je krijgt al je cursussen met nummer, naam en het aantal studenten. Kies er een.
-3. **Noem de naam:** *"Zet dit in mijn sandbox."* Zijn er meer cursussen met die naam? Dan vraagt Claude welke je bedoelt.
+3. **Noem de naam:** *"Zet dit in mijn sandbox."* Zijn er meer cursussen met die naam? Dan vraagt de AI welke je bedoelt.
 
 **Test altijd eerst in je sandbox** of een cursus met 0 studenten. Pas als alles goed is, zet je het in je echte cursus.
 
 ## Gebruiken
 
-Start een nieuwe chat (Claude-app) of een nieuwe sessie (Claude Code). Voorbeelden:
+Start een nieuwe chat (Claude-app) of een nieuwe sessie (Claude Code of Codex). Voorbeelden:
 
 > Welke Canvas-cursussen heb ik?
 
@@ -94,4 +94,4 @@ Start een nieuwe chat (Claude-app) of een nieuwe sessie (Claude Code). Voorbeeld
 
 > Maak een toets met tien meerkeuzevragen over dit hoofdstuk.
 
-Claude laat eerst zien wat hij gaat maken. Daarna zet hij het in Canvas en geeft hij je de link. Kijk het na en maak elke toets één keer in *Studentweergave*. Publiceer pas daarna.
+De AI laat eerst zien wat hij gaat maken. Daarna zet hij het in Canvas en geeft hij je de link. Kijk het na en maak elke toets één keer in *Studentweergave*. Publiceer pas daarna.

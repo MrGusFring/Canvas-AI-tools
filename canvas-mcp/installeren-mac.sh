@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Installeert de Canvas-MCP-server voor Claude Code op een Mac.
+# Installeert de Canvas-MCP-server voor Claude Code en/of Codex (ChatGPT) op een Mac.
 # Het token komt in de sleutelhanger van macOS, niet in een bestand.
 # Opnieuw uitvoeren kan altijd, bijvoorbeeld als je token verloopt.
 set -e
@@ -11,10 +11,11 @@ NODE="$(command -v node || true)"
 [[ -z "$NODE" ]] && { echo "Node.js ontbreekt. Installeer het via https://nodejs.org en probeer opnieuw."; exit 1; }
 CLAUDE="$(command -v claude || true)"
 [[ -z "$CLAUDE" && -x "$HOME/.local/bin/claude" ]] && CLAUDE="$HOME/.local/bin/claude"
+CODEX="$(command -v codex || true)"
 
 echo ""
-echo "Canvas voor Claude Code installeren"
-echo "-----------------------------------"
+echo "Canvas-koppeling installeren (Claude Code en Codex)"
+echo "----------------------------------------------------"
 mkdir -p "$DOEL/server"
 cp "$BRON/server/index.js" "$DOEL/server/index.js"
 cat > "$DOEL/start.sh" <<EOF
@@ -46,10 +47,18 @@ if [[ -n "$CLAUDE" ]]; then
   "$CLAUDE" mcp add --scope user canvas -- /bin/zsh "$DOEL/start.sh" >/dev/null
   echo ""
   echo "Toegevoegd aan Claude Code."
-else
+fi
+if [[ -n "$CODEX" ]]; then
+  "$CODEX" mcp remove canvas >/dev/null 2>&1 || true
+  "$CODEX" mcp add canvas -- /bin/zsh "$DOEL/start.sh" >/dev/null
   echo ""
-  echo "Claude Code niet gevonden. Voeg de server later toe met:"
+  echo "Toegevoegd aan Codex (ChatGPT)."
+fi
+if [[ -z "$CLAUDE" && -z "$CODEX" ]]; then
+  echo ""
+  echo "Claude Code en Codex niet gevonden. Voeg de server later toe met:"
   echo "  claude mcp add --scope user canvas -- /bin/zsh \"$DOEL/start.sh\""
+  echo "  codex mcp add canvas -- /bin/zsh \"$DOEL/start.sh\""
 fi
 
 echo ""
@@ -59,4 +68,4 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol
   | "$DOEL/start.sh" | tail -1 \
   | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).result;const t=r.content[0].text;console.log(r.isError?"MISLUKT: "+t:"GELUKT. Je cursussen als docent:\n"+t)})'
 echo ""
-echo "Start een nieuwe sessie in Claude Code. Vraag bijvoorbeeld: Welke Canvas-cursussen heb ik?"
+echo "Start een nieuwe sessie in Claude Code of Codex. Vraag bijvoorbeeld: Welke Canvas-cursussen heb ik?"
