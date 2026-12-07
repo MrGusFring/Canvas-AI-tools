@@ -4,7 +4,7 @@ Vraag in de chat wat je wilt, en het staat **meteen in je Canvas-cursus**. Dat w
 
 Bijvoorbeeld:
 
-> Maak van deze PowerPoint een les in mijn sandbox, met drie pagina's, een opdracht en een toets.
+> Maak van deze PowerPoint een les in mijn cursus met ID 11111, met drie pagina's, een opdracht en een toets.
 
 De AI leest je lesmateriaal, laat eerst een indeling zien, en zet het daarna in Canvas.
 
