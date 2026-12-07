@@ -37,10 +37,19 @@ else
 fi
 
 echo ""
-echo "2. Plak je Canvas-toegangstoken. Je ziet niets tijdens het plakken; dat is normaal."
-echo "   Druk op Enter, plak het daarna nog een keer en druk weer op Enter."
-echo "   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)"
-security add-generic-password -U -s canvas-mcp -a canvas -l "Canvas-token voor Claude" -w
+NIEUW_TOKEN=ja
+if security find-generic-password -s canvas-mcp -a canvas >/dev/null 2>&1; then
+  read "keuze?2. Er staat al een token. Druk op Enter om het te houden, of typ n en Enter voor een nieuw token: "
+  [[ "$keuze" != [nN]* ]] && NIEUW_TOKEN=nee
+fi
+if [[ "$NIEUW_TOKEN" == ja ]]; then
+  echo "2. Plak je Canvas-toegangstoken. Je ziet niets tijdens het plakken; dat is normaal."
+  echo "   Druk op Enter, plak het daarna nog een keer en druk weer op Enter."
+  echo "   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)"
+  security add-generic-password -U -s canvas-mcp -a canvas -l "Canvas-token voor Claude" -w
+else
+  echo "   Je huidige token blijft staan."
+fi
 
 if [[ -n "$CLAUDE" ]]; then
   "$CLAUDE" mcp remove canvas --scope user >/dev/null 2>&1 || true

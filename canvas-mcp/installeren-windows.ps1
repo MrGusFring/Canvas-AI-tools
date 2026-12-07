@@ -36,12 +36,19 @@ if ($url -eq '' -or $url -eq $Standaard) { $url = '' }
 elseif ($url -notmatch '^https://') { $url = 'https://' + ($url -replace '^http://', '') }
 
 Write-Host ''
-Write-Host '2. Plak je Canvas-toegangstoken en druk op Enter. Je ziet sterretjes; dat is normaal.'
-Write-Host '   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)'
-$geheim = Read-Host 'Token' -AsSecureString
-if ($geheim.Length -eq 0) { Write-Host 'Geen token ingevuld. Gestopt.'; Read-Host 'Druk op Enter om af te sluiten'; exit 1 }
 $tokenBestand = Join-Path $Doel 'token.dat'
-$geheim | ConvertFrom-SecureString | Set-Content -LiteralPath $tokenBestand -Encoding ASCII
+$nieuwToken = $true
+if (Test-Path -LiteralPath $tokenBestand) {
+  $keuze = Read-Host '2. Er staat al een token. Druk op Enter om het te houden, of typ n en Enter voor een nieuw token'
+  if ($keuze -notmatch '^[nN]') { $nieuwToken = $false; Write-Host '   Je huidige token blijft staan.' }
+}
+if ($nieuwToken) {
+  Write-Host '2. Plak je Canvas-toegangstoken en druk op Enter. Je ziet sterretjes; dat is normaal.'
+  Write-Host '   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)'
+  $geheim = Read-Host 'Token' -AsSecureString
+  if ($geheim.Length -eq 0) { Write-Host 'Geen token ingevuld. Gestopt.'; Read-Host 'Druk op Enter om af te sluiten'; exit 1 }
+  $geheim | ConvertFrom-SecureString | Set-Content -LiteralPath $tokenBestand -Encoding ASCII
+}
 
 $server = Join-Path $Doel 'server\index.js'
 if ($claude) {

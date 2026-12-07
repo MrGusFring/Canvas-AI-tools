@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "canvas-mcp",
   "display_name": "Canvas voor docenten",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen: modules, pagina's, opdrachten, quizzen en bestanden.",
-  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt en werkt bij: pagina's, modules, opdrachten, toetsen met vragen (standaard New Quizzes) en bestanden. Claude volgt daarbij een vaste werkwijze: eerst een indeling laten zien, tekst trouw overnemen, Summa-opmaak en leeruitkomsten met gedrag, inhoud en context. Geen berichten, cijfers, studentgegevens of verwijderen. In een cursus met studenten, en bij bijwerken van bestaande inhoud, vraagt Claude eerst om akkoord.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt en werkt bij: pagina's, modules, opdrachten, toetsen met vragen (standaard New Quizzes) en bestanden. Afbeeldingen uit je lesmateriaal, bijvoorbeeld uit een PDF, komen mee op de pagina. Claude volgt daarbij een vaste werkwijze: eerst een indeling laten zien, tekst trouw overnemen, Summa-opmaak en leeruitkomsten met gedrag, inhoud en context. Geen berichten, cijfers, studentgegevens of verwijderen. In een cursus met studenten, en bij bijwerken van bestaande inhoud, vraagt Claude eerst om akkoord.",
   "author": {
     "name": "Nawfel Mouloudi"
   },

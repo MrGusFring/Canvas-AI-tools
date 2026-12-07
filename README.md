@@ -17,6 +17,7 @@ De AI leest je lesmateriaal, laat eerst een indeling zien, en zet het daarna in 
 ## Wat kun je maken?
 
 - **Pagina's** in de Summa-stijl, met **leeruitkomsten**
+- **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF, op de pagina
 - **Modules**, met kopjes en links
 - **Opdrachten** met punten, deadline en inlevervorm (tekst, bestand of link)
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen
@@ -42,6 +43,15 @@ Je kunt ook laten zien wat er al in een cursus staat. Berichten sturen, cijfers,
 Werkt op Windows en Mac. Plak je token **nooit in de chat**, alleen in het installatievenster. In de browser (claude.ai of chatgpt.com) werkt de koppeling niet.
 
 **3. Start een nieuwe chat** en vraag: *"Welke Canvas-cursussen heb ik?"* Zie je je cursussen? Dan werkt het.
+
+## Bijwerken naar de nieuwste versie
+
+Heb je de koppeling al? Zo krijg je de nieuwste versie:
+
+- **Claude-app:** download opnieuw [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop. De oude versie wordt vervangen. Vraagt de app om je token, plak het dan opnieuw.
+- **Claude Code of Codex:** plak hetzelfde installatiebericht als de eerste keer in de chat. Druk in het venster twee keer op **Enter**: je adres en je token blijven staan.
+
+Start daarna een **nieuwe chat** of **nieuwe sessie**.
 
 ## Gebruiken
 

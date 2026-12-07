@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.4.0';
+const VERSIE = '0.5.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -204,7 +204,8 @@ const TOOLS = [
       properties: {
         cursus: { type: 'string', description: 'Cursusnummer of link.' },
         titel: { type: 'string', description: 'Titel van de pagina. Bestaat die al, dan wordt die pagina bijgewerkt.' },
-        html: { type: 'string', description: 'De inhoud als HTML. Gebruik inline stijlen; Canvas verwijdert <style>, <script> en klassen.' },
+        html: { type: 'string', description: 'De inhoud als HTML. Gebruik inline stijlen; Canvas verwijdert <style>, <script> en klassen. Afbeeldingen en bestanden van deze computer: zet het volledige pad in src of href (bijvoorbeeld <img src="/Users/jan/les/foto.png" alt="...">); de server uploadt ze en vult de Canvas-link in. Geef elke afbeelding een alt-tekst.' },
+        map: { type: 'string', description: 'Optioneel: map in Bestanden voor geüploade afbeeldingen. Standaard "Afbeeldingen".' },
         gepubliceerd: { type: 'boolean', description: 'Standaard false: de docent publiceert zelf na controle.' },
         voorpagina: { type: 'boolean', description: 'Maak dit de startpagina van de cursus.' },
         module_id: { type: 'string', description: 'Optioneel: zet de pagina ook in deze module (alleen bij een nieuwe pagina, of als hij er nog niet in staat).' },
@@ -213,14 +214,16 @@ const TOOLS = [
     },
     async run(a) {
       const c = await cursus(a.cursus);
+      const lokaal = zoekLokaleBestanden(a.html);
       const bestaand = await zoekPagina(c.id, a.titel);
       const wat = bestaand
         ? `- pagina "${bestaand.title}" in "${c.name}" overschrijven (oude versie blijft in Paginageschiedenis)`
         : `- nieuwe pagina "${a.titel}" maken in "${c.name}"`;
-      const stop = await controleer(c, wat + (a.module_id ? `\n- de pagina in module ${a.module_id} zetten` : ''), a.bevestigd,
+      const stop = await controleer(c, wat + (lokaal.length ? `\n- ${new Set(lokaal.map(x => x.pad)).size} bestand(en) van deze computer uploaden` : '') + (a.module_id ? `\n- de pagina in module ${a.module_id} zetten` : ''), a.bevestigd,
         bestaand ? `de pagina "${bestaand.title}" bestaat al en wordt overschreven` : null);
       if (stop) return stop;
-      const wiki_page = { title: a.titel, body: a.html };
+      const up = await uploadLokaleBestanden(c.id, a.html, a.map || 'Afbeeldingen');
+      const wiki_page = { title: a.titel, body: up.html };
       if (a.gepubliceerd !== undefined || !bestaand) wiki_page.published = a.gepubliceerd === true || a.voorpagina === true;
       if (a.voorpagina) wiki_page.front_page = true;
       const { json: p } = bestaand
@@ -235,7 +238,8 @@ const TOOLS = [
           extra = '\nToegevoegd aan de module.';
         }
       }
-      return `${bestaand ? 'Bijgewerkt' : 'Gemaakt'}: ${p.title} (${p.published ? 'gepubliceerd' : 'niet gepubliceerd'})\n${paginaAdres(c, p)}${extra}`;
+      return `${bestaand ? 'Bijgewerkt' : 'Gemaakt'}: ${p.title} (${p.published ? 'gepubliceerd' : 'niet gepubliceerd'})\n${paginaAdres(c, p)}${extra}` +
+        (up.regels.length ? `\n${up.regels.join('\n')}` : '');
     },
   },
   {
@@ -320,7 +324,7 @@ const TOOLS = [
       properties: {
         cursus: { type: 'string', description: 'Cursusnummer of link.' },
         titel: { type: 'string' },
-        html: { type: 'string', description: 'De opdrachtbeschrijving als HTML, met inline stijlen.' },
+        html: { type: 'string', description: 'De opdrachtbeschrijving als HTML, met inline stijlen. Afbeeldingen van deze computer: volledig pad in src; de server uploadt ze.' },
         punten: { type: 'number', description: 'Standaard 10.' },
         inleveren: { type: 'array', items: { type: 'string' }, description: 'tekst, bestand, url, papier of geen. Standaard bestand. Papier en geen niet combineren.' },
         deadline: { type: 'string', description: 'Optioneel, Nederlandse tijd: "2027-01-15 17:00" of "2027-01-15" (dan 23:59).' },
@@ -336,11 +340,13 @@ const TOOLS = [
       const punten = a.punten ?? 10;
       if (!(punten > 0)) throw new Fout(`${waar}: punten moeten groter zijn dan 0.`);
       const due = deadlineUtc(a.deadline, waar);
+      zoekLokaleBestanden(a.html);
       const bestaand = (await opdrachtenZonderQuiz(c.id)).find(o => gelijk(o.name, a.titel));
       const stop = await controleer(c, `- opdracht "${a.titel}" ${bestaand ? 'bijwerken' : 'maken'} in "${c.name}"`, a.bevestigd,
         bestaand ? `de opdracht "${bestaand.name}" bestaat al en wordt bijgewerkt` : null);
       if (stop) return stop;
-      const assignment = { name: a.titel, description: a.html, points_possible: punten, submission_types: soorten, due_at: due };
+      const up = await uploadLokaleBestanden(c.id, a.html, 'Afbeeldingen');
+      const assignment = { name: a.titel, description: up.html, points_possible: punten, submission_types: soorten, due_at: due };
       if (a.gepubliceerd !== undefined || !bestaand) assignment.published = a.gepubliceerd === true;
       const { json: o } = bestaand
         ? await api('PUT', `/courses/${c.id}/assignments/${bestaand.id}`, { assignment })
@@ -403,6 +409,8 @@ const TOOLS = [
         gepubliceerd: a.gepubliceerd === true, vragen };
       const stop = await controleer(c, `- quiz "${a.titel}" met ${vragen.length} vragen maken in "${c.name}"`, a.bevestigd);
       if (stop) return stop;
+      zoekLokaleBestanden(q.html);
+      q.html = (await uploadLokaleBestanden(c.id, q.html, 'Afbeeldingen')).html;
       const t = await maakToets(c.id, q, h => h, a.klassiek === true);
       await toetsVragen(c.id, t, vragen, h => h, a.schudden);
       const klaar = await rondToetsAf(c.id, t, vragen, q.gepubliceerd);
@@ -674,6 +682,52 @@ async function rondToetsAf(nr, t, vragen, publiceren) {
   return { title: o.name, punten: o.points_possible, published: o.published, url: o.html_url, soort: 'New Quiz' };
 }
 
+// ------------------------------------------------------------------ afbeeldingen en bestanden van deze computer
+// In html mag <img src="..."> of <a href="..."> naar een bestand op deze computer wijzen (bijvoorbeeld
+// /Users/jan/les/foto.png of C:\Users\jan\les\foto.png). De server uploadt dat bestand naar de cursus
+// en zet de goede Canvas-link ervoor in de plaats.
+const LOKAAL = /(<img\b[^>]*?\ssrc|<a\b[^>]*?\shref)\s*=\s*(["'])((?:file:\/\/|~\/|\/(?!\/|courses\/|api\/)|[A-Za-z]:[\\\/])[^"']*)\2/gi;
+
+function lokaalNaarPad(v) {
+  let p = v.replace(/&amp;/g, '&');
+  if (p.startsWith('file://')) { p = decodeURIComponent(p.slice(7)); if (/^\/[A-Za-z]:[\\\/]/.test(p)) p = p.slice(1); }
+  if (p.startsWith('~/')) p = path.join(process.env.HOME || process.env.USERPROFILE || '', p.slice(2));
+  return path.resolve(p);
+}
+
+function zoekLokaleBestanden(h) {
+  const uit = [];
+  for (const m of String(h || '').matchAll(LOKAAL)) uit.push({ tag: m[1], waarde: m[3], pad: lokaalNaarPad(m[3]) });
+  const mist = uit.filter(x => !fs.existsSync(x.pad) || !fs.statSync(x.pad).isFile()).map(x => x.pad);
+  if (mist.length) throw new Fout(`Deze bestanden bestaan niet op deze computer:\n- ${[...new Set(mist)].join('\n- ')}`);
+  return uit;
+}
+
+async function uploadLokaleBestanden(nr, h, map) {
+  const gevonden = zoekLokaleBestanden(h);
+  if (!gevonden.length) return { html: h, regels: [] };
+  const klaar = {}, regels = [];
+  for (const g of gevonden) {
+    if (klaar[g.pad]) continue;
+    const naam = path.basename(g.pad), grootte = fs.statSync(g.pad).size;
+    const al = (await alles(`/courses/${nr}/files?search_term=${encodeURIComponent(naam.slice(0, 50))}`))
+      .find(x => x.display_name === naam && x.size === grootte);
+    klaar[g.pad] = al || await uploadNaarCursus(nr, g.pad, map);
+    regels.push(`${al ? 'Stond er al' : 'Geüpload'}: ${klaar[g.pad].display_name}`);
+  }
+  const isLokaal = new RegExp(LOKAAL.source, 'i');
+  const zonderAlt = (h.match(/<img\b[^>]*>/gi) || []).filter(t => isLokaal.test(t) && !/\salt\s*=\s*["'][^"']+["']/i.test(t)).length;
+  const nieuw = h.replace(LOKAAL, (heel, tag, q, waarde) => {
+    const f = klaar[lokaalNaarPad(waarde)];
+    if (/^<img/i.test(tag)) {
+      return `${tag}=${q}/courses/${nr}/files/${f.id}/preview${q}`;
+    }
+    return `${tag}=${q}/courses/${nr}/files/${f.id}/download?download_frd=1${q}`;
+  });
+  if (zonderAlt) regels.push(`Let op: ${zonderAlt} afbeelding(en) zonder alt-tekst. Voeg een korte beschrijving toe voor studenten met een schermlezer.`);
+  return { html: nieuw, regels };
+}
+
 // ------------------------------------------------------------------ hulpfuncties voor opdrachten, quizzen en bestanden
 function gelijk(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
 
@@ -864,6 +918,8 @@ async function verwerk(v) {
           'lichte achtergrond #F9F7FD, randen #ECE7F9. Gebruik kaders met afgeronde hoeken voor tips en opdrachten, en <details><summary> voor antwoorden die studenten eerst zelf moeten bedenken.',
           'LEERUITKOMSTEN. Elke leeruitkomst heeft drie delen: gedrag (een waarneembaar handelingswerkwoord in de hij-vorm, vooraan), inhoud (wat) en context (hoe, kader of voorwaarde). ' +
           'Voorbeeld: "Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen." Niet beginnen met "De student kan"; geen kent, weet, begrijpt of is zich bewust van.',
+          'AFBEELDINGEN. Haal afbeeldingen uit het lesmateriaal (bijvoorbeeld met pdfimages of door een stuk van een PDF-pagina als afbeelding op te slaan) en bewaar ze als bestand op deze computer. ' +
+          'Zet in de HTML het volledige pad in src, met een korte alt-tekst: <img src="/pad/naar/foto.png" alt="..." style="max-width: 100%; height: auto;">. De server uploadt ze naar de cursus en vult de link in.',
           'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open. Sleep-, koppel- en hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
           'TEMPLATE. Vul je een pagina van de cursustemplate in (zoals Leeruitkomsten of Planning), lees die dan eerst met canvas_pagina_lezen en vervang alleen de voorbeeldtekst; laat menu en opmaak staan.',
           'VEILIGHEID. Geeft een tool NIET UITGEVOERD, vraag de gebruiker dan om akkoord en roep pas daarna opnieuw aan met bevestigd: true. Nieuwe inhoud is standaard niet gepubliceerd. ' +

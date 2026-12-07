@@ -14,6 +14,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 **Maken en bijwerken**
 - Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
 - **Pagina's** in de Summa-stijl, met leeruitkomsten.
+- **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint. De afbeeldingen komen in *Bestanden* van je cursus en op de goede plek op de pagina, met een korte beschrijving (alt-tekst). In Claude Code en Codex haalt de AI ze zelf uit je bestanden. In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
 - **Modules**, met kopjes en links.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook, als je daarom vraagt.
@@ -65,6 +66,13 @@ Je hebt hiervoor **Node.js** nodig ([nodejs.org](https://nodejs.org)). Het scrip
 Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster of het installatiescript. Daar wordt het veilig bewaard.
 
 Het Canvas-adres staat standaard op `https://summacollege.instructure.com`. Op een andere school vul je bij het installeren het eigen adres in.
+
+## Bijwerken naar de nieuwste versie
+
+- **Claude-app:** download het nieuwe `.mcpb`-bestand en dubbelklik erop. Vraagt de app om je token, plak het dan opnieuw.
+- **Claude Code of Codex:** plak het installatiebericht opnieuw in de chat, of voer het script opnieuw uit. Druk twee keer op **Enter** om je adres en token te houden.
+
+Start daarna een nieuwe chat of sessie.
 
 ## Welke cursus?
 
