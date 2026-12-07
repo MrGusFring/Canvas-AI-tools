@@ -1,0 +1,97 @@
+{
+  "manifest_version": "0.2",
+  "name": "canvas-mcp",
+  "display_name": "Canvas voor docenten",
+  "version": "0.4.0",
+  "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen: modules, pagina's, opdrachten, quizzen en bestanden.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt en werkt bij: pagina's, modules, opdrachten, toetsen met vragen (standaard New Quizzes) en bestanden. Claude volgt daarbij een vaste werkwijze: eerst een indeling laten zien, tekst trouw overnemen, Summa-opmaak en leeruitkomsten met gedrag, inhoud en context. Geen berichten, cijfers, studentgegevens of verwijderen. In een cursus met studenten, en bij bijwerken van bestaande inhoud, vraagt Claude eerst om akkoord.",
+  "author": {
+    "name": "Nawfel Mouloudi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrGusFring/Canvas-AI-tools"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "CANVAS_URL": "${user_config.canvas_url}",
+        "CANVAS_TOKEN": "${user_config.canvas_token}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "canvas_cursussen",
+      "description": "Toont je cursussen als docent."
+    },
+    {
+      "name": "canvas_cursus_inhoud",
+      "description": "Toont modules, pagina's, opdrachten en quizzen van een cursus."
+    },
+    {
+      "name": "canvas_pagina_lezen",
+      "description": "Leest een pagina."
+    },
+    {
+      "name": "canvas_pagina_opslaan",
+      "description": "Maakt of werkt een pagina bij."
+    },
+    {
+      "name": "canvas_module_maken",
+      "description": "Maakt een module."
+    },
+    {
+      "name": "canvas_module_item_toevoegen",
+      "description": "Zet een pagina, opdracht, quiz, bestand, link of kop in een module."
+    },
+    {
+      "name": "canvas_opdracht_opslaan",
+      "description": "Maakt of werkt een inleveropdracht bij."
+    },
+    {
+      "name": "canvas_quiz_maken",
+      "description": "Maakt een toets met vragen (standaard New Quiz)."
+    },
+    {
+      "name": "canvas_bestand_uploaden",
+      "description": "Uploadt een bestand naar de cursus."
+    },
+    {
+      "name": "canvas_bouwplan_uitvoeren",
+      "description": "Zet een hele cursus of les in Canvas vanuit een bouwplan-bestand."
+    }
+  ],
+  "user_config": {
+    "canvas_url": {
+      "type": "string",
+      "title": "Canvas-adres",
+      "description": "Laat staan voor Summa. Werk je op een andere school? Vul dan het Canvas-adres van die school in.",
+      "required": false,
+      "default": "https://summacollege.instructure.com"
+    },
+    "canvas_token": {
+      "type": "string",
+      "title": "Toegangstoken",
+      "description": "Je Canvas-token. Aan te vragen via Topdesk of het servicepunt. Het wordt veilig op je computer bewaard.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
