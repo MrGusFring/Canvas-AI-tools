@@ -8,6 +8,12 @@ Bijvoorbeeld:
 
 De AI leest je lesmateriaal, laat eerst een indeling zien, en zet het daarna in Canvas.
 
+## Instructievideo
+
+[![Bekijk de instructievideo: Canvas vullen met behulp van de MCP-server in Claude of ChatGPT](afbeeldingen/instructievideo.jpg)](https://vimeo.com/1253038546/cfc60aa524)
+
+▶ **[Bekijk de video op Vimeo](https://vimeo.com/1253038546/cfc60aa524)** (5 minuten): Canvas vullen met behulp van de MCP-server in Claude of ChatGPT.
+
 ## Wat kun je maken?
 
 - **Pagina's** in de Summa-stijl, met **leeruitkomsten**
