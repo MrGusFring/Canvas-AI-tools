@@ -7,30 +7,40 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 ## Wat kun je ermee?
 
 **Bekijken**
-- Je cursussen opvragen.
-- Zien wat er in een cursus staat: modules, pagina's, opdrachten en toetsen.
-- Een pagina lezen, bijvoorbeeld uit de cursustemplate.
+- Je cursussen, en wat erin staat: modules, pagina's, opdrachten, toetsen, discussies en bestanden.
+- Een pagina, opdracht of toets lezen, met alle instellingen en vragen.
 
-**Maken en bijwerken**
+**Maken**
 - Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
-- **Pagina's** met leeruitkomsten, in de opmaak die jij wilt. Vraag het gewoon in de chat, bijvoorbeeld de kleuren van je school of uitklapbare antwoorden. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
-- **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint. De afbeeldingen komen in *Bestanden* van je cursus en op de goede plek op de pagina, met een korte beschrijving (alt-tekst). In Claude Code en Codex haalt de AI ze zelf uit je bestanden. In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
+- **Pagina's** met leeruitkomsten, in de opmaak die jij wilt. Vraag het gewoon in de chat. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
+- **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint, met een korte beschrijving (alt-tekst). In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
 - **Modules**, met kopjes en links.
-- **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.
-- **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook, als je daarom vraagt.
-- **Bestanden** uploaden, zoals werkbladen en presentaties.
+- **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
+- **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
+- **Bestanden**, **discussies** en de **syllabus**.
 - **Pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
 
+**Aanpassen**
+- **Pagina's:** inhoud en titel, publiceren of verbergen.
+- **Opdrachten:** beschrijving, naam, punten, inlevervorm, deadline, beschikbaar van/tot, aantal pogingen en toegestane bestandstypes.
+- **Toetsen:** vragen toevoegen, wijzigen of verwijderen, en instellingen als titel, pogingen, tijdslimiet, schudden, deadline, beschikbaarheid en publiceren.
+- **Modules:** naam, volgorde, publiceren en items verplaatsen, hernoemen of eruit halen.
+- **Bestanden:** vervangen, hernoemen, verplaatsen naar een map en verbergen.
+- **Discussies** en de **syllabus**.
+
+**Verwijderen**
+- Pagina's, opdrachten, toetsen, losse toetsvragen, modules, bestanden en discussies.
+- Dit gebeurt **alleen nadat je in de chat akkoord geeft**. De AI zegt eerst precies wat er weggaat.
+
 **Wat het bewust níet kan**
-- Berichten sturen.
+- Berichten of aankondigingen sturen.
 - Cijfers geven of bekijken.
 - Studentgegevens bekijken.
-- Iets verwijderen.
 
 **Veiligheid**
 - Je werkt met **je eigen token**, dus alleen in cursussen waar jij docent bent.
 - Nieuwe inhoud staat standaard op **niet gepubliceerd**.
-- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt de AI **eerst om akkoord**.
+- In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt de AI **eerst om akkoord**. Bij verwijderen altijd.
 
 ## Installeren
 
