@@ -45,7 +45,7 @@ fi
 if [[ "$NIEUW_TOKEN" == ja ]]; then
   echo "2. Plak je Canvas-toegangstoken. Je ziet niets tijdens het plakken; dat is normaal."
   echo "   Druk op Enter, plak het daarna nog een keer en druk weer op Enter."
-  echo "   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)"
+  echo "   (Nog geen token? Maak het aan in Canvas: Account > Instellingen. Bij Summa via Topdesk.)"
   security add-generic-password -U -s canvas-mcp -a canvas -l "Canvas-token voor Claude" -w
 else
   echo "   Je huidige token blijft staan."

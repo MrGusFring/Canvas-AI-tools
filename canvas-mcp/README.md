@@ -34,8 +34,8 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 
 ## Installeren
 
-### 1. Vraag een token aan
-Een Canvas-token vraag je aan via **Topdesk** of bij het **servicepunt**. Bewaar het goed en deel het met niemand.
+### 1. Maak een token aan
+Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas. Maak het aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken* en kopieer het. (Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
 
 ### 2. Installeer de koppeling
 

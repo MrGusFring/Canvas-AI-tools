@@ -79,7 +79,7 @@
     "canvas_token": {
       "type": "string",
       "title": "Toegangstoken",
-      "description": "Je Canvas-token. Aan te vragen via Topdesk of het servicepunt. Het wordt veilig op je computer bewaard.",
+      "description": "Je Canvas-token. Maak het aan in Canvas via Account > Instellingen (bij Summa via Topdesk). Het wordt veilig op je computer bewaard.",
       "sensitive": true,
       "required": true
     }

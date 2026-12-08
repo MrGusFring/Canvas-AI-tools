@@ -29,29 +29,32 @@ Je kunt ook laten zien wat er al in een cursus staat. Berichten sturen, cijfers,
 
 ## Installeren
 
-**1. Vraag een Canvas-token aan** via **Topdesk** of het **servicepunt**. Dat is je sleutel; deel hem met niemand.
+Gebruik altijd de **desktop-app** van Claude of ChatGPT, niet de browser.
 
-**2. Installeer de koppeling (MCP-server):**
+**Stap 1. Maak een token aan**
 
-| Waar werk je? | Zo installeer je (gebruik hiervoor de ChatGPT desktopapp of Claude desktopapp) |
-|---|---|
-| **Claude-app** (gewone chat) | Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token. |
-| **Claude Code** of **ChatGPT Codex** | Plak het bericht hieronder in de chat. Er opent een venster: druk op Enter en plak je token. |
+Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas. Maak het aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken* en kopieer het.
+(Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
 
-> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools. Start het installatiescript in een apart venster (installeren-windows.ps1 op Windows, installeren-mac.sh op een Mac), zodat ik zelf mijn token kan invullen.
+**Stap 2. Installeer de koppeling (MCP-server)**
 
-Werkt op Windows en Mac. Plak je token **nooit in de chat**, alleen in het installatievenster. In de browser (claude.ai of chatgpt.com) werkt de koppeling niet.
+- **Claude Code of ChatGPT Codex:** plak dit in de chat:
 
-**3. Start een nieuwe chat** en vraag: *"Welke Canvas-cursussen heb ik?"* Zie je je cursussen? Dan werkt het.
+  > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
 
-## Bijwerken naar de nieuwste versie
+- **Gewone chat in de Claude-app:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop.
 
-Heb je de koppeling al? Zo krijg je de nieuwste versie:
+**Stap 3. Vul je token in**
 
-- **Claude-app:** download opnieuw [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop. De oude versie wordt vervangen. Vraagt de app om je token, plak het dan opnieuw.
-- **Claude Code of Codex:** plak hetzelfde installatiebericht als de eerste keer in de chat. Druk in het venster twee keer op **Enter**: je adres en je token blijven staan.
+Er verschijnt een venster dat om je token vraagt. Plak het daar.
+Plak je token **nooit in de chat**.
+Werk je niet bij Summa? Vul in hetzelfde venster ook het adres van jouw Canvas in.
 
-Start daarna een **nieuwe chat** of **nieuwe sessie**.
+**Stap 4. Test het**
+
+Start een nieuwe chat en vraag: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
+
+Een nieuwe versie installeren? Doe stap 2 opnieuw.
 
 ## Gebruiken
 
@@ -70,3 +73,12 @@ Voorbeelden:
 Nieuwe inhoud staat op **niet gepubliceerd**. In een cursus met studenten vraagt de AI eerst om akkoord. Kijk alles na en maak elke toets één keer in *Studentweergave* voordat je publiceert.
 
 Meer uitleg: [canvas-mcp](canvas-mcp/README.md).
+
+## Voor de AI die dit installeert
+
+Volg [canvas-mcp/README.md](canvas-mcp/README.md). Laat de gebruiker het token altijd zelf invullen: start het installatiescript in een apart terminalvenster, nooit in de chat.
+
+- **Mac:** `git clone https://github.com/MrGusFring/Canvas-AI-tools.git ~/Canvas-AI-tools` en daarna `osascript -e 'tell application "Terminal" to do script "zsh ~/Canvas-AI-tools/canvas-mcp/installeren-mac.sh"'`
+- **Windows:** download de repo (git clone of de zip van GitHub) en start `Start-Process powershell -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File','<map>\canvas-mcp\installeren-windows.ps1'`
+
+Het script zet de koppeling in Claude Code en in Codex, als die op de computer staan. Vraag de gebruiker daarna een nieuwe sessie te starten.

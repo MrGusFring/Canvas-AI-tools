@@ -44,7 +44,7 @@ if (Test-Path -LiteralPath $tokenBestand) {
 }
 if ($nieuwToken) {
   Write-Host '2. Plak je Canvas-toegangstoken en druk op Enter. Je ziet sterretjes; dat is normaal.'
-  Write-Host '   (Nog geen token? Vraag het aan via Topdesk of het servicepunt.)'
+  Write-Host '   (Nog geen token? Maak het aan in Canvas: Account > Instellingen. Bij Summa via Topdesk.)'
   $geheim = Read-Host 'Token' -AsSecureString
   if ($geheim.Length -eq 0) { Write-Host 'Geen token ingevuld. Gestopt.'; Read-Host 'Druk op Enter om af te sluiten'; exit 1 }
   $geheim | ConvertFrom-SecureString | Set-Content -LiteralPath $tokenBestand -Encoding ASCII
