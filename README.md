@@ -33,7 +33,7 @@ Je kunt ook laten zien wat er al in een cursus staat. Berichten sturen, cijfers,
 
 **2. Installeer de koppeling (MCP-server):**
 
-| Waar werk je? | Zo installeer je |
+| Waar werk je? | Zo installeer je (gebruik hiervoor de ChatGPT desktopapp of Claude desktopapp) |
 |---|---|
 | **Claude-app** (gewone chat) | Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token. |
 | **Claude Code** of **ChatGPT Codex** | Plak het bericht hieronder in de chat. Er opent een venster: druk op Enter en plak je token. |
