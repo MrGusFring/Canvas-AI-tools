@@ -16,7 +16,7 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 ## Wat kun je maken?
 
-- **Pagina's** met **leeruitkomsten**, in de **opmaak die jij wilt**
+- **Pagina's en opdrachten** in de **opmaak die jij wilt**
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF, op de pagina
 - **Modules**, met kopjes en links
 - **Opdrachten** met punten, deadline en inlevervorm (tekst, bestand of link)
