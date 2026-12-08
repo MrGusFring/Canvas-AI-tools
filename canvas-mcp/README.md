@@ -13,7 +13,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 
 **Maken en bijwerken**
 - Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
-- **Pagina's** in de Summa-stijl, met leeruitkomsten.
+- **Pagina's** die er professioneel uitzien: met duidelijke koppen, kaders, uitklapblokken en leeruitkomsten.
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint. De afbeeldingen komen in *Bestanden* van je cursus en op de goede plek op de pagina, met een korte beschrijving (alt-tekst). In Claude Code en Codex haalt de AI ze zelf uit je bestanden. In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
 - **Modules**, met kopjes en links.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link), met punten en deadline.

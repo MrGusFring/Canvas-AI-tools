@@ -6,7 +6,7 @@ Bijvoorbeeld:
 
 > Maak van deze PowerPoint een les in mijn cursus met ID 11111, met drie pagina's, een opdracht en een toets.
 
-De AI leest je lesmateriaal, laat eerst een indeling zien, en zet het daarna in Canvas.
+De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's van en zet alles gestructureerd in je cursus: in modules, met pagina's, opdrachten en toetsen. Je krijgt eerst een indeling te zien.
 
 ## Instructievideo
 
@@ -16,7 +16,7 @@ De AI leest je lesmateriaal, laat eerst een indeling zien, en zet het daarna in 
 
 ## Wat kun je maken?
 
-- **Pagina's** in de Summa-stijl, met **leeruitkomsten**
+- **Pagina's** die er professioneel uitzien: met duidelijke koppen, kaders, uitklapblokken en **leeruitkomsten**
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF, op de pagina
 - **Modules**, met kopjes en links
 - **Opdrachten** met punten, deadline en inlevervorm (tekst, bestand of link)
@@ -29,7 +29,10 @@ Je kunt ook laten zien wat er al in een cursus staat. Berichten sturen, cijfers,
 
 ## Installeren
 
-Gebruik altijd de **desktop-app** van Claude of ChatGPT, niet de browser.
+Gebruik altijd de **desktop-app** van Claude of ChatGPT Codex, niet de browser. Heb je die nog niet? Download hem hier:
+
+- [Claude-app](https://claude.com/download) (met Claude Code erin)
+- [ChatGPT Codex-app](https://openai.com/codex/)
 
 **Stap 1. Maak een token aan**
 
@@ -37,6 +40,8 @@ Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jo
 (Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
 
 **Stap 2. Installeer de koppeling (MCP-server)**
+
+Open de desktop-app en kies een van deze twee manieren:
 
 - **Claude Code of ChatGPT Codex:** plak dit in de chat:
 
