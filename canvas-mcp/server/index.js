@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.5.0';
+const VERSIE = '0.5.1';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -914,8 +914,9 @@ async function verwerk(v) {
           '4) Maak het per module: canvas_module_maken, dan canvas_pagina_opslaan, canvas_opdracht_opslaan, canvas_quiz_maken en canvas_bestand_uploaden, telkens met module_id, in de volgorde van de module. ' +
           '5) Geef aan het eind de link naar de modules en zeg wat er niet gepubliceerd is.',
           'INHOUD. Neem tekst uit het lesmateriaal trouw over; ordenen en opmaken mag. Verzin geen feiten en geen goede antwoorden; vraag het na als iets ontbreekt.',
-          'OPMAAK. Canvas verwijdert <style>, <script> en klassen: gebruik eenvoudige HTML met inline stijlen. Summa-kleuren: koppen #20126E, accent #0064B4, ' +
-          'lichte achtergrond #F9F7FD, randen #ECE7F9. Gebruik kaders met afgeronde hoeken voor tips en opdrachten, en <details><summary> voor antwoorden die studenten eerst zelf moeten bedenken.',
+          'OPMAAK. Canvas verwijdert <style>, <script> en klassen: gebruik eenvoudige HTML met inline stijlen. Maak het rustig en professioneel: duidelijke koppen, ' +
+          'korte alinea\'s, kaders met afgeronde hoeken voor tips en opdrachten, en <details><summary> voor antwoorden die studenten eerst zelf moeten bedenken. ' +
+          'Heeft de school of de gebruiker een eigen huisstijl of kleuren? Gebruik die. Anders: koppen #1F3A5F, accent #2B6CB0, lichte achtergrond #F5F7FA, randen #E2E8F0.',
           'LEERUITKOMSTEN. Elke leeruitkomst heeft drie delen: gedrag (een waarneembaar handelingswerkwoord in de hij-vorm, vooraan), inhoud (wat) en context (hoe, kader of voorwaarde). ' +
           'Voorbeeld: "Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen." Niet beginnen met "De student kan"; geen kent, weet, begrijpt of is zich bewust van.',
           'AFBEELDINGEN. Haal afbeeldingen uit het lesmateriaal (bijvoorbeeld met pdfimages of door een stuk van een PDF-pagina als afbeelding op te slaan) en bewaar ze als bestand op deze computer. ' +
