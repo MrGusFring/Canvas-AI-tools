@@ -16,7 +16,7 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 ## Wat kun je maken?
 
-- **Pagina's** die er professioneel uitzien: met duidelijke koppen, kaders, uitklapblokken en **leeruitkomsten**
+- **Pagina's** met **leeruitkomsten**, in de **opmaak die jij wilt**
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF, op de pagina
 - **Modules**, met kopjes en links
 - **Opdrachten** met punten, deadline en inlevervorm (tekst, bestand of link)
@@ -24,6 +24,8 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 - **Bestanden** zoals werkbladen en presentaties
 - **Template-pagina's** invullen, zoals Leeruitkomsten en Planning
 - Een **hele les of cursus in één keer**, van Word, PowerPoint of PDF
+
+**De opmaak bepaal je zelf.** Vraag het gewoon in de chat, zoals je altijd met AI praat. Bijvoorbeeld: *"Gebruik de kleuren van mijn school"*, *"zet de opdrachten in een gekleurd kader"* of *"maak de antwoorden uitklapbaar"*. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
 
 Je kunt ook laten zien wat er al in een cursus staat. Berichten sturen, cijfers, studentgegevens en verwijderen kan bewust níet.
 
