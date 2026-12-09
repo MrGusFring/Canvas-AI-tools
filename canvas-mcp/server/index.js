@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.6.0';
+const VERSIE = '0.7.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -55,10 +55,43 @@ function tokenUitBestand() {
   return tokenCache;
 }
 
+// ------------------------------------------------------------------ Privacy
+// De server mag alleen bij cursusinhoud: pagina's, opdrachten, toetsvragen, modules, bestanden,
+// discussieonderwerpen en de syllabus. Studentgegevens, inleveringen, cijfers, berichten en
+// discussiebijdragen worden hier geblokkeerd, wat de AI ook vraagt. Alleen het aantal studenten
+// van een cursus (een getal) mag, voor de veiligheidscontrole.
+const TOEGESTAAN = [
+  /^\/courses$/,
+  /^\/courses\/\d+$/,
+  /^\/courses\/\d+\/pages(\/[^/]+)?$/,
+  /^\/courses\/\d+\/(assignments|discussion_topics|files|folders)(\/\d+)?$/,
+  /^\/courses\/\d+\/modules(\/\d+(\/items(\/\d+)?)?)?$/,
+  /^\/courses\/\d+\/quizzes(\/\d+(\/(questions|items)(\/\d+)?)?)?$/,
+  /^\/files\/\d+(\/create_success)?$/,
+];
+const TOEGESTANE_INCLUDE = new Set(['total_students', 'items']);
+const VERBODEN_PARAM = /^(user_id|student_ids?|student_id|as_user_id|grading_period_id|enrollment_type|enrollment_state)$/;
+
+function controleerPrivacy(adres) {
+  let u;
+  try { u = new URL(adres); } catch { throw new Fout('Ongeldig Canvas-adres.'); }
+  const m = u.pathname.match(/^\/api\/(?:v1|quiz\/v1)(\/.*)$/);
+  const pad = m ? m[1].replace(/\/+$/, '') : null;
+  const weiger = () => { throw new Fout('Geblokkeerd: deze koppeling leest geen studentgegevens, inleveringen of cijfers.'); };
+  if (!pad || !TOEGESTAAN.some(r => r.test(pad))) weiger();
+  for (const [k, v] of u.searchParams) {
+    const sleutel = k.replace(/\[\]$/, '');
+    if (sleutel === 'include' && !TOEGESTANE_INCLUDE.has(v)) weiger();
+    if (sleutel === 'enrollment_type' && pad === '/courses' && v === 'teacher') continue;
+    if (VERBODEN_PARAM.test(sleutel)) weiger();
+  }
+}
+
 // ------------------------------------------------------------------ Canvas-API
 async function api(methode, pad, data, opties = {}) {
   const { url, token } = instellingen();
   const adres = pad.startsWith('http') ? pad : `${url}/api/v1${pad}`;
+  controleerPrivacy(adres);
   const init = { method: methode, headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } };
   if (data !== undefined) {
     init.headers['Content-Type'] = 'application/json';
@@ -1383,6 +1416,7 @@ async function verwerk(v) {
           'AANPASSEN. Bestaande pagina\'s, opdrachten, toetsen (instellingen en losse vragen), modules, module-items, bestanden, discussies en de syllabus kun je wijzigen. ' +
           'Lees eerst wat er staat (canvas_cursus_inhoud, canvas_pagina_lezen, canvas_opdracht_lezen, canvas_toets_lezen, canvas_bestanden) en verander alleen wat de gebruiker vraagt.',
           'VERWIJDEREN gebeurt alleen na uitdrukkelijk akkoord: noem precies wat er weggaat en wacht op een duidelijk ja, ook in een cursus zonder studenten.',
+          'PRIVACY. Deze koppeling kan geen studentgegevens, inleveringen, cijfers, berichten of discussiebijdragen lezen; dat blokkeert de server zelf. Vraagt de gebruiker daarom, leg dat uit. ' +
           'VEILIGHEID. Geeft een tool NIET UITGEVOERD, vraag de gebruiker dan om akkoord en roep pas daarna opnieuw aan met bevestigd: true. Nieuwe inhoud is standaard niet gepubliceerd. ' +
           'Laat de docent elke toets één keer maken in Studentweergave.',
           'Is er een bouwplan.json (van de skill canvas-cursus-zip), gebruik dan canvas_bouwplan_uitvoeren.',

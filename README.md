@@ -28,7 +28,7 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 **De opmaak bepaal je zelf.** Vraag het gewoon in de chat, zoals je altijd met AI praat. Bijvoorbeeld: *"Gebruik de kleuren van mijn school"*, *"zet de opdrachten in een gekleurd kader"* of *"maak de antwoorden uitklapbaar"*. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
 
-Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, maar alleen nadat je in de chat akkoord geeft. Berichten sturen, cijfers en studentgegevens kan bewust níet.
+Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, maar alleen nadat je in de chat akkoord geeft. Berichten sturen, cijfers en studentgegevens kan bewust níet: de koppeling blokkeert zelf alles over studenten, inleveringen en cijfers, wat je ook vraagt.
 
 ## Installeren
 

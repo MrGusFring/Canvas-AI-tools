@@ -41,6 +41,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - Je werkt met **je eigen token**, dus alleen in cursussen waar jij docent bent.
 - Nieuwe inhoud staat standaard op **niet gepubliceerd**.
 - In een cursus met studenten, of als iets bestaands wordt overschreven, vraagt de AI **eerst om akkoord**. Bij verwijderen altijd.
+- De koppeling kan **geen studentgegevens, inleveringen, cijfers, berichten of discussiebijdragen** lezen. De server laat alleen aanvragen voor cursusinhoud door; alles anders wordt geblokkeerd.
 
 ## Installeren
 

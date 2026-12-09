@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "canvas-mcp",
   "display_name": "Canvas voor docenten",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen en pas bestaande inhoud aan: pagina's, modules, opdrachten, toetsen, bestanden en discussies.",
   "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen), bestanden, discussies en de syllabus. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
   "author": {
