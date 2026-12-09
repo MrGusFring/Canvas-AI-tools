@@ -16,16 +16,15 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 ## Wat kun je maken?
 
-- **Pagina's en opdrachten** in de **opmaak die jij wilt**
-- **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF, op de pagina
-- **Modules**, met kopjes en links
-- **Opdrachten** met punten, deadline en inlevervorm (tekst, bestand of link)
-- **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen
-- **Bestanden** zoals werkbladen en presentaties
-- **Template-pagina's** invullen, zoals Leeruitkomsten en Planning
-- Een **hele les of cursus in één keer**, van Word, PowerPoint of PDF
-- **Discussies** en de **syllabus**
-- **Alles wat al in je cursus staat aanpassen**: pagina's, opdrachten en hun instellingen, toetsen (ook vragen toevoegen, wijzigen of verwijderen), modules, bestanden en discussies
+- **Pagina's:** maken en vullen met eigen of AI-gegenereerd lesmateriaal, in de gewenste opmaak.
+- **Modules:** aanmaken, structureren en organiseren.
+- **Opdrachten:** maken in de gewenste opmaak, inclusief punten, deadlines en inlevervormen (tekst, bestand of link).
+- **Toetsen (New Quizzes):** samenstellen met meerkeuzevragen, juist/onjuist-vragen, vragen met meerdere juiste antwoorden, invulvragen en open vragen.
+- **Bestanden:** genereren en toevoegen, zoals werkbladen en presentaties.
+- **Templatepagina's:** invullen volgens bestaande sjablonen, zoals Leeruitkomsten en Planning.
+- **Discussies:** aanmaken en aanpassen.
+- **Syllabus:** opstellen en actualiseren.
+- **Bestaande cursusinhoud:** aanpassen, uitbreiden of verwijderen, inclusief pagina's, opdrachten, instellingen, toetsvragen, modules, bestanden en discussies.
 
 **De opmaak bepaal je zelf.** Vraag het gewoon in de chat, zoals je altijd met AI praat. Bijvoorbeeld: *"Gebruik de kleuren van mijn school"*, *"zet de opdrachten in een gekleurd kader"* of *"maak de antwoorden uitklapbaar"*. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
 
