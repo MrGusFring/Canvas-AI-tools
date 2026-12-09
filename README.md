@@ -8,6 +8,10 @@ Bijvoorbeeld:
 
 De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's van en zet alles gestructureerd in je cursus: in modules, met pagina's, opdrachten en toetsen. Je krijgt eerst een indeling te zien.
 
+> 🔒 **Privacy van studenten**
+> - **Geen studentgegevens en geen cijfers.** De koppeling blokkeert zelf alles over studenten, inleveringen, cijfers, berichten en discussiebijdragen, wat je de AI ook vraagt. Alleen het aantal studenten in een cursus is zichtbaar, zonder namen.
+> - **Alleen jouw eigen cursussen.** Je hebt met deze koppeling alleen toegang tot de cursussen waar jij in Canvas rechten voor hebt.
+
 ## Instructievideo
 
 [![Bekijk de instructievideo: Canvas vullen met behulp van de MCP-server in Claude of ChatGPT](afbeeldingen/instructievideo.jpg)](https://vimeo.com/1253038546/cfc60aa524)
@@ -28,7 +32,7 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 **De opmaak bepaal je zelf.** Vraag het gewoon in de chat, zoals je altijd met AI praat. Bijvoorbeeld: *"Gebruik de kleuren van mijn school"*, *"zet de opdrachten in een gekleurd kader"* of *"maak de antwoorden uitklapbaar"*. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
 
-Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, maar alleen nadat je in de chat akkoord geeft. Berichten sturen, cijfers en studentgegevens kan bewust níet: de koppeling blokkeert zelf alles over studenten, inleveringen en cijfers, wat je ook vraagt.
+Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, maar alleen nadat je in de chat akkoord geeft. Berichten sturen kan bewust níet.
 
 ## Installeren
 
