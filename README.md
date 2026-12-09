@@ -12,6 +12,12 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 > - **Geen studentgegevens en geen cijfers.** De koppeling blokkeert zelf alles over studenten, inleveringen, cijfers, berichten en discussiebijdragen, wat je de AI ook vraagt. Alleen het aantal studenten in een cursus is zichtbaar, zonder namen.
 > - **Alleen jouw eigen cursussen.** Je hebt met deze koppeling alleen toegang tot de cursussen waar jij in Canvas rechten voor hebt.
 
+## Korte introductie
+
+[![Bekijk de korte introductie: wat kun je met deze Canvas-koppeling?](afbeeldingen/promovideo.jpg)](https://vimeo.com/1253897498/93752187a5)
+
+▶ **[Bekijk de introductie op Vimeo](https://vimeo.com/1253897498/93752187a5)** (1 minuut 20): in het kort wat de koppeling doet en hoe het met privacy zit.
+
 ## Instructievideo
 
 [![Bekijk de instructievideo: Canvas vullen met behulp van de MCP-server in Claude of ChatGPT](afbeeldingen/instructievideo.jpg)](https://vimeo.com/1253038546/cfc60aa524)
