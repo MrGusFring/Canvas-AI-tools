@@ -6,6 +6,14 @@
 
 # Geen 'Stop': in Windows PowerShell 5.1 geeft foutuitvoer van claude.exe anders een harde fout.
 $ErrorActionPreference = 'Continue'
+
+# Wordt dit script gestart vanuit PowerShell 7 (zoals Codex en Windows Terminal soms doen), dan erft
+# Windows PowerShell 5.1 de modulemappen van versie 7. Modules als Microsoft.PowerShell.Security laden
+# dan niet. Daarom halen we die mappen weg en gebruiken we voor het versleutelen alleen .NET.
+if ($PSVersionTable.PSEdition -ne 'Core' -and $env:PSModulePath) {
+  $env:PSModulePath = (($env:PSModulePath -split ';') | Where-Object { $_ -and $_ -notmatch '\\PowerShell\\(7|Modules)|\\pwsh' }) -join ';'
+}
+[void][System.Reflection.Assembly]::LoadWithPartialName('System.Security')
 $Bron = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Doel = Join-Path $env:USERPROFILE '.claude\mcp\canvas-mcp'
 $Standaard = 'https://summacollege.instructure.com'
@@ -47,7 +55,20 @@ if ($nieuwToken) {
   Write-Host '   (Nog geen token? Maak het aan in Canvas: Account > Instellingen. Bij Summa via Topdesk.)'
   $geheim = Read-Host 'Token' -AsSecureString
   if ($geheim.Length -eq 0) { Write-Host 'Geen token ingevuld. Gestopt.'; Read-Host 'Druk op Enter om af te sluiten'; exit 1 }
-  $geheim | ConvertFrom-SecureString | Set-Content -LiteralPath $tokenBestand -Encoding ASCII
+  # Versleutelen met Windows DPAPI (hetzelfde formaat als ConvertFrom-SecureString), zonder cmdlets.
+  try {
+    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($geheim)
+    try { $tekst = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr).Trim() }
+    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    $blob = [Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::Unicode.GetBytes($tekst), $null, 'CurrentUser')
+    $tekst = $null
+    $hex = -join ($blob | ForEach-Object { $_.ToString('x2') })
+    [IO.File]::WriteAllText($tokenBestand, $hex)
+  } catch {
+    Write-Host ('Token opslaan mislukt: ' + $_.Exception.Message)
+    Read-Host 'Druk op Enter om af te sluiten'; exit 1
+  }
+  Write-Host '   Token versleuteld opgeslagen.'
 }
 
 $server = Join-Path $Doel 'server\index.js'

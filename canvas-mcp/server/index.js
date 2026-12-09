@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.7.0';
+const VERSIE = '0.7.1';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -40,17 +40,23 @@ class Fout extends Error {}
 
 // Op Windows bewaart het installatiescript het token versleuteld (Windows DPAPI), zodat alleen
 // jouw Windows-account het kan lezen. CANVAS_TOKEN_BESTAND wijst naar dat bestand.
-let tokenCache = null;
+let tokenCache = '';
 function tokenUitBestand() {
-  if (tokenCache !== null) return tokenCache;
-  tokenCache = '';
+  if (tokenCache) return tokenCache;
   const f = process.env.CANVAS_TOKEN_BESTAND;
-  if (!f || process.platform !== 'win32' || !fs.existsSync(f)) return tokenCache;
-  const ps = "$s = (Get-Content -Raw -LiteralPath $env:CANVAS_TOKEN_BESTAND).Trim() | ConvertTo-SecureString; " +
-    "[System.Net.NetworkCredential]::new('', $s).Password";
+  if (!f || process.platform !== 'win32' || !fs.existsSync(f)) return '';
+  // Alleen .NET, geen cmdlets: werkt ook als de MCP-client vanuit PowerShell 7 is gestart.
+  const ps = "[void][Reflection.Assembly]::LoadWithPartialName('System.Security'); " +
+    "$h = [IO.File]::ReadAllText($env:CANVAS_TOKEN_BESTAND).Trim(); " +
+    "$b = [byte[]]::new($h.Length / 2); " +
+    "for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = [Convert]::ToByte($h.Substring($i * 2, 2), 16) }; " +
+    "$p = [Security.Cryptography.ProtectedData]::Unprotect($b, $null, 'CurrentUser'); " +
+    "[Console]::Out.Write([Text.Encoding]::Unicode.GetString($p))";
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (k.toUpperCase() === 'PSMODULEPATH') delete env[k];
   try {
     tokenCache = require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps],
-      { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      { encoding: 'utf8', windowsHide: true, env, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch { tokenCache = ''; }
   return tokenCache;
 }
