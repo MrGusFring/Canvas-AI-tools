@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.10.0';
+const VERSIE = '0.11.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -76,8 +76,13 @@ const TOEGESTAAN = [
   /^\/files\/\d+(\/create_success)?$/,
   /^\/courses\/\d+\/rubrics(\/\d+)?$/,
   /^\/courses\/\d+\/rubric_associations(\/\d+)?$/,
+  /^\/courses\/\d+\/content_migrations(\/\d+(\/migration_issues)?)?$/,
+  /^\/progress\/\d+$/,
+  /^\/courses\/\d+\/link_validation$/,
+  /^\/courses\/\d+\/tabs(\/[A-Za-z0-9_]+)?$/,
+  /^\/courses\/\d+\/assignment_groups(\/\d+)?$/,
 ];
-const TOEGESTANE_INCLUDE = new Set(['total_students', 'items', 'course_image', 'associations']);
+const TOEGESTANE_INCLUDE = new Set(['total_students', 'items', 'course_image', 'associations', 'syllabus_body', 'assignments']);
 const VERBODEN_PARAM = /^(user_id|student_ids?|student_id|as_user_id|grading_period_id|enrollment_type|enrollment_state)$/;
 
 function controleerPrivacy(adres) {
@@ -248,8 +253,9 @@ const VRAGEN_SCHEMA = {
           items: {
             type: 'object', required: ['type', 'tekst'],
             properties: {
-              type: { type: 'string', enum: ['meerkeuze', 'juist_onjuist', 'meerdere_antwoorden', 'invullen', 'open', 'indelen', 'koppelen', 'sorteren'] },
-              tekst: { type: 'string', description: 'De vraag, tekst of HTML.' },
+              type: { type: 'string', enum: ['meerkeuze', 'juist_onjuist', 'meerdere_antwoorden', 'invullen', 'open', 'indelen', 'koppelen', 'sorteren', 'casus'] },
+              tekst: { type: 'string', description: 'De vraag, tekst of HTML. Bij casus: de casustekst (situatie, bron of tekstfragment).' },
+              vragen: { type: 'array', items: { type: 'object' }, description: 'Alleen bij casus: de vragen bij de casus, in hetzelfde formaat als de andere vragen (geen casus in een casus). In New Quizzes staat de casus in een kader boven elke vraag; in een klassieke quiz als tekstblok erboven.' },
               punten: { type: 'number', description: 'Standaard 1.' },
               opties: {
                 type: 'array', description: 'Bij meerkeuze en meerdere_antwoorden.',
@@ -515,7 +521,7 @@ const TOOLS = [
   },
   {
     name: 'canvas_quiz_maken',
-    description: 'Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Met "klassiek": true wordt het een klassieke quiz. Vraagtypes: meerkeuze, juist_onjuist, meerdere_antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) en sorteren (op volgorde zetten). Een quiz met een titel die al bestaat wordt niet overschreven. Schrijven in een cursus met studenten gebeurt pas met "bevestigd": true.',
+    description: 'Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Met "klassiek": true wordt het een klassieke quiz. Vraagtypes: meerkeuze, juist_onjuist, meerdere_antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken), sorteren (op volgorde zetten) en casus (een casustekst met meerdere vragen erbij). Een quiz met een titel die al bestaat wordt niet overschreven. Schrijven in een cursus met studenten gebeurt pas met "bevestigd": true.',
     inputSchema: {
       type: 'object', required: ['cursus', 'titel', 'vragen'],
       properties: {
@@ -546,7 +552,7 @@ const TOOLS = [
       const q = { titel: a.titel, html: a.html || '', soort: a.soort === 'oefen' ? 'practice_quiz' : 'assignment', pogingen,
         tijdslimiet: a.tijdslimiet, schudden: a.schudden, antwoorden_tonen: a.antwoorden_tonen, deadline: deadlineUtc(a.deadline, waar),
         gepubliceerd: a.gepubliceerd === true, vragen };
-      const stop = await controleer(c, `- quiz "${a.titel}" met ${vragen.length} vragen maken in "${c.name}"`, a.bevestigd);
+      const stop = await controleer(c, `- quiz "${a.titel}" met ${aantalVragen(vragen)} vragen maken in "${c.name}"`, a.bevestigd);
       if (stop) return stop;
       zoekLokaleBestanden(q.html);
       q.html = (await uploadLokaleBestanden(c.id, q.html, 'Afbeeldingen')).html;
@@ -554,7 +560,7 @@ const TOOLS = [
       await toetsVragen(c.id, t, vragen, h => h, a.schudden);
       const klaar = await rondToetsAf(c.id, t, vragen, q.gepubliceerd);
       const extra = a.module_id ? await zetInModule(c.id, a.module_id, { type: t.nieuw ? 'Assignment' : 'Quiz', content_id: t.id, title: klaar.title }) : '';
-      return `Gemaakt: ${klaar.soort} ${klaar.title} (${vragen.length} vragen, ${klaar.punten} punten, ${klaar.published ? 'gepubliceerd' : 'niet gepubliceerd'})` +
+      return `Gemaakt: ${klaar.soort} ${klaar.title} (${aantalVragen(vragen)} vragen, ${klaar.punten} punten, ${klaar.published ? 'gepubliceerd' : 'niet gepubliceerd'})` +
         `${t.opmerking ? `\nLet op: ${t.opmerking}.` : ''}\n${klaar.url}${extra}`;
     },
   },
@@ -674,7 +680,7 @@ const TOOLS = [
         for (const [q, t] of nieuweQuizzen) {
           await toetsVragen(c.id, t, q.vragen, los, q.schudden);
           const klaar = await rondToetsAf(c.id, t, q.vragen, q.gepubliceerd);
-          log.push(`${klaar.soort} gemaakt: ${klaar.title} (${q.vragen.length} vragen, ${klaar.punten} punten)`);
+          log.push(`${klaar.soort} gemaakt: ${klaar.title} (${aantalVragen(q.vragen)} vragen, ${klaar.punten} punten)`);
         }
         // 5. modules en items
         for (const m of bp.modules) {
@@ -833,17 +839,16 @@ const TOOLS = [
       const c = await cursus(a.cursus);
       const t = await zoekToets(c.id, a.toets);
       const vragen = zetVragenOm(a.vragen, `Toets "${t.titel}"`);
-      const stop = await controleer(c, `- ${vragen.length} vraag/vragen toevoegen aan toets "${t.titel}"`, a.bevestigd);
+      const stop = await controleer(c, `- ${aantalVragen(vragen)} vraag/vragen toevoegen aan toets "${t.titel}"`, a.bevestigd);
       if (stop) return stop;
       if (t.nieuw) {
         const bestaand = await alles(nq(c.id, `/${t.id}/items`));
-        let pos = bestaand.length + 1;
-        for (const v of vragen) await api('POST', nq(c.id, `/${t.id}/items`), { item: { position: pos++, points_possible: v.punten, entry_type: 'Item', entry: nieuwItem(v, h => h, false) } });
+        await toetsVragen(c.id, t, vragen, h => h, false, bestaand.length + 1);
       } else {
         await vragenToevoegen(c.id, t.id, vragen, h => h);
       }
       const punten = await werkPuntenBij(c.id, t);
-      return `Toegevoegd: ${vragen.length} vraag/vragen aan "${t.titel}". Totaal nu ${punten} punten.`;
+      return `Toegevoegd: ${aantalVragen(vragen)} vraag/vragen aan "${t.titel}". Totaal nu ${punten} punten.`;
     },
   },
   {
@@ -855,6 +860,7 @@ const TOOLS = [
     async run(a) {
       const c = await cursus(a.cursus);
       const t = await zoekToets(c.id, a.toets);
+      if (a.vraag && a.vraag.type === 'casus') return 'Een casus kun je niet als één vraag wijzigen. Wijzig de vragen bij de casus los, of voeg een nieuwe casus toe met canvas_toets_vragen_toevoegen.';
       const [v] = zetVragenOm([a.vraag], `Toets "${t.titel}"`);
       const stop = await controleer(c, `- vraag ${a.vraag_id} van toets "${t.titel}" vervangen`, a.bevestigd);
       if (stop) return stop;
@@ -1161,6 +1167,301 @@ const TOOLS = [
     },
   },
   {
+    name: 'canvas_inhoud_kopieren',
+    description: 'Kopieert inhoud van de ene cursus naar de andere, bijvoorbeeld van een sandbox naar een echte cursus: modules (met wat erin staat), pagina\'s, opdrachten, toetsen, bestanden en discussies, of de hele cursus. Studentgegevens en cijfers gaan nooit mee. Let op: wat eerder al uit dezelfde bron is gekopieerd, kan in de doelcursus worden overschreven. Schrijven in een cursus met studenten pas met "bevestigd": true. Duurt het langer dan twee minuten, controleer het dan later met canvas_kopie_status.',
+    inputSchema: {
+      type: 'object', required: ['van', 'naar'],
+      properties: {
+        van: { type: 'string', description: 'Broncursus: nummer of link.' },
+        naar: { type: 'string', description: 'Doelcursus: nummer of link.' },
+        alles: { type: 'boolean', description: 'true: de hele cursusinhoud kopiëren (zonder cursusinstellingen).' },
+        modules: { type: 'array', items: { type: 'string' }, description: 'Namen of id\'s van modules; de inhoud van de module gaat mee.' },
+        paginas: { type: 'array', items: { type: 'string' }, description: 'Titels van pagina\'s.' },
+        opdrachten: { type: 'array', items: { type: 'string' }, description: 'Namen of id\'s van opdrachten.' },
+        toetsen: { type: 'array', items: { type: 'string' }, description: 'Titels of id\'s van toetsen (New Quiz of klassiek).' },
+        bestanden: { type: 'array', items: { type: 'string' }, description: 'Bestandsnamen of id\'s.' },
+        discussies: { type: 'array', items: { type: 'string' }, description: 'Titels of id\'s van discussies.' },
+        datums_weghalen: { type: 'boolean', description: 'true: deadlines en beschikbaarheidsdatums niet meenemen.' },
+        bevestigd: { type: 'boolean', description: 'Alleen true na akkoord van de gebruiker.' },
+      },
+    },
+    async run(a) {
+      const bron = await cursus(a.van), doel = await cursus(a.naar);
+      if (bron.id === doel.id) throw new Fout('Bron- en doelcursus zijn dezelfde.');
+      const select = {}, namen = [], fouten = [];
+      const kies = async (lijst, sleutel, soort, ophalen, idVan, naamVan) => {
+        if (!Array.isArray(lijst) || !lijst.length) return;
+        const alle = await ophalen();
+        for (const x of lijst) {
+          const m = alle.find(o => String(idVan(o)) === String(x).trim()) || alle.find(o => gelijk(naamVan(o), x));
+          if (!m) { fouten.push(`${soort} "${x}" niet gevonden in "${bron.name}"`); continue; }
+          (select[sleutel] = select[sleutel] || []).push(String(idVan(m)));
+          namen.push(`${soort} "${naamVan(m)}"`);
+        }
+      };
+      if (!a.alles) {
+        await kies(a.modules, 'modules', 'module', () => alles(`/courses/${bron.id}/modules`), o => o.id, o => o.name);
+        await kies(a.paginas, 'pages', 'pagina', () => alles(`/courses/${bron.id}/pages`), o => o.page_id, o => o.title);
+        await kies(a.opdrachten, 'assignments', 'opdracht', () => opdrachtenZonderQuiz(bron.id), o => o.id, o => o.name);
+        if (Array.isArray(a.toetsen) && a.toetsen.length) {
+          const q = await alleQuizzen(bron.id);
+          for (const x of a.toetsen) {
+            const m = q.find(o => String(o.id) === String(x).trim()) || q.find(o => gelijk(o.title, x));
+            if (!m) { fouten.push(`toets "${x}" niet gevonden in "${bron.name}"`); continue; }
+            const k = m.nieuw ? 'assignments' : 'quizzes';
+            (select[k] = select[k] || []).push(String(m.id));
+            namen.push(`toets "${m.title}"`);
+          }
+        }
+        await kies(a.bestanden, 'files', 'bestand', () => alles(`/courses/${bron.id}/files`), o => o.id, o => o.display_name);
+        await kies(a.discussies, 'discussion_topics', 'discussie', () => alles(`/courses/${bron.id}/discussion_topics`), o => o.id, o => o.title);
+        if (fouten.length) return `Niet gekopieerd:\n- ${fouten.join('\n- ')}\nGebruik canvas_cursus_inhoud om de juiste namen te zien.`;
+        if (!namen.length) return 'Geef aan wat er mee moet (modules, paginas, opdrachten, toetsen, bestanden, discussies) of zet "alles": true.';
+      }
+      const wat = `- van "${bron.name}" naar "${doel.name}" kopiëren: ${a.alles ? 'de hele cursusinhoud' : namen.join(', ')}${a.datums_weghalen ? ' (zonder datums)' : ''}`;
+      const stop = await controleer(doel, wat, a.bevestigd, a.alles ? 'de hele cursusinhoud wordt gekopieerd' : '');
+      if (stop) return stop;
+      const body = { migration_type: 'course_copy_importer', settings: { source_course_id: String(bron.id), importer_skips: ['all_course_settings', 'visibility_settings'] } };
+      if (!a.alles) body.select = select;
+      if (a.datums_weghalen) body.date_shift_options = { remove_dates: true };
+      const { json: mig } = await api('POST', `/courses/${doel.id}/content_migrations`, body);
+      const status = await wachtOpKopie(doel.id, mig.id, 120);
+      return `Kopie ${status.tekst} (kopie-id ${mig.id}): ${a.alles ? 'hele cursusinhoud' : namen.join(', ')} → "${doel.name}".` +
+        `${status.meldingen}\nNieuwe inhoud is standaard niet gepubliceerd. Bekijk: ${instellingen().url}/courses/${doel.id}/modules`;
+    },
+  },
+  {
+    name: 'canvas_kopie_status',
+    description: 'Toont of een kopie (van canvas_inhoud_kopieren) klaar is, met eventuele waarschuwingen.',
+    inputSchema: { type: 'object', required: ['naar', 'kopie_id'], properties: { naar: { type: 'string', description: 'Doelcursus.' }, kopie_id: { type: 'string' } } },
+    annotations: { readOnlyHint: true },
+    async run(a) {
+      const doel = await cursus(a.naar);
+      const s = await wachtOpKopie(doel.id, String(a.kopie_id).trim(), 20);
+      return `Kopie ${a.kopie_id} naar "${doel.name}": ${s.tekst}.${s.meldingen}`;
+    },
+  },
+  {
+    name: 'canvas_links_controleren',
+    description: 'Laat Canvas alle links en afbeeldingen in een cursus controleren (pagina\'s, opdrachten, toetsen, discussies, syllabus) en toont welke niet werken, per onderdeel. Herstel daarna met canvas_link_vervangen of door de pagina aan te passen.',
+    inputSchema: { type: 'object', required: ['cursus'], properties: { cursus: { type: 'string' }, opnieuw: { type: 'boolean', description: 'true: altijd een nieuwe controle starten, ook als er al een uitslag is.' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      let { json: lv } = await api('GET', `/courses/${c.id}/link_validation`);
+      const bezig = x => x && ['queued', 'running'].includes(x.workflow_state);
+      if (a.opnieuw || !lv || (!bezig(lv) && !lv.results)) { await api('POST', `/courses/${c.id}/link_validation`); lv = null; }
+      for (let i = 0; i < 40 && (!lv || bezig(lv)); i++) { await slaap(3000); lv = (await api('GET', `/courses/${c.id}/link_validation`)).json; }
+      if (bezig(lv)) return `De controle van "${c.name}" loopt nog. Roep canvas_links_controleren straks opnieuw aan (zonder "opnieuw").`;
+      if (!lv || lv.workflow_state === 'failed') return `De linkcontrole van "${c.name}" is mislukt. Probeer het later opnieuw.`;
+      const issues = (lv.results && lv.results.issues) || [];
+      const r = [`Linkcontrole "${c.name}"${lv.updated_at ? ` (${new Date(lv.updated_at).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' })})` : ''}:`];
+      if (!issues.length) return r[0] + ' geen kapotte links gevonden.';
+      const reden = { unreachable: 'niet bereikbaar', missing_item: 'onderdeel bestaat niet (meer)', course_mismatch: 'verwijst naar een andere cursus', unpublished_item: 'onderdeel is niet gepubliceerd', deleted: 'verwijderd', missing_file: 'bestand ontbreekt' };
+      for (const is of issues) {
+        r.push(`- ${is.name} (${is.type})${is.content_url ? `: ${is.content_url.startsWith('http') ? is.content_url : instellingen().url + is.content_url}` : ''}`);
+        for (const l of is.invalid_links || []) r.push(`    ${l.url}${l.link_text ? ` ("${l.link_text}")` : ''}: ${reden[l.reason] || l.reason}`);
+      }
+      return r.join('\n');
+    },
+  },
+  {
+    name: 'canvas_link_vervangen',
+    description: 'Vervangt een link (of afbeeldingsadres) overal in een cursus: pagina\'s, opdrachten, discussies en de syllabus. Met "weghalen": true wordt de link weggehaald en blijft de linktekst staan. Toont eerst wat er verandert; voer pas uit met "bevestigd": true.',
+    inputSchema: { type: 'object', required: ['cursus', 'oude_url'], properties: {
+      cursus: { type: 'string' }, oude_url: { type: 'string', description: 'Het adres zoals het in de cursus staat (zie canvas_links_controleren).' },
+      nieuwe_url: { type: 'string' }, weghalen: { type: 'boolean' }, bevestigd: { type: 'boolean' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const oud = String(a.oude_url || '').trim();
+      if (!oud) throw new Fout('Geef de oude_url.');
+      if (!a.weghalen && !String(a.nieuwe_url || '').trim()) throw new Fout('Geef een nieuwe_url, of zet "weghalen": true.');
+      const basis = instellingen().url;
+      const paden = [oud, oud.startsWith('/') ? basis + oud : oud, oud.startsWith(basis + '/') ? oud.slice(basis.length) : oud];
+      const varianten = [...new Set(paden.flatMap(x => [x, x.replace(/&/g, '&amp;'), x.replace(/&amp;/g, '&')]))];
+      const nieuw = String(a.nieuwe_url || '').trim().replace(/&(?!amp;)/g, '&amp;');
+      const pas = html => {
+        let uit = html, n = 0;
+        for (const v of varianten) {
+          const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (a.weghalen) uit = uit.replace(new RegExp(`<a\\b[^>]*href=["']${esc}["'][^>]*>([\\s\\S]*?)<\\/a>`, 'gi'), (_, t) => { n++; return t; });
+          else uit = uit.replace(new RegExp(`(["'])${esc}\\1`, 'g'), (_, q) => { n++; return q + nieuw + q; });
+        }
+        return { uit, n };
+      };
+      const wijzigingen = [];
+      for (const p of await alles(`/courses/${c.id}/pages`)) {
+        const { json: v } = await api('GET', `/courses/${c.id}/pages/${encodeURIComponent(p.url)}`);
+        const r = pas(v.body || ''); if (r.n) wijzigingen.push({ wat: `pagina "${p.title}"`, n: r.n, doe: () => api('PUT', `/courses/${c.id}/pages/${encodeURIComponent(p.url)}`, { wiki_page: { body: r.uit } }) });
+      }
+      for (const o of await alles(`/courses/${c.id}/assignments`)) {
+        const r = pas(o.description || ''); if (r.n) wijzigingen.push({ wat: `opdracht "${o.name}"`, n: r.n, doe: () => api('PUT', `/courses/${c.id}/assignments/${o.id}`, { assignment: { description: r.uit } }) });
+      }
+      for (const d of await alles(`/courses/${c.id}/discussion_topics`)) {
+        const r = pas(d.message || ''); if (r.n) wijzigingen.push({ wat: `discussie "${d.title}"`, n: r.n, doe: () => api('PUT', `/courses/${c.id}/discussion_topics/${d.id}`, { message: r.uit }) });
+      }
+      const { json: cs } = await api('GET', `/courses/${c.id}?include[]=syllabus_body`);
+      const rs = pas(cs.syllabus_body || ''); if (rs.n) wijzigingen.push({ wat: 'de syllabus', n: rs.n, doe: () => api('PUT', `/courses/${c.id}`, { course: { syllabus_body: rs.uit } }) });
+      if (!wijzigingen.length) return `"${oud}" komt niet voor in pagina's, opdrachten, discussies of de syllabus van "${c.name}". Staat de link in een toets, pas die dan aan met de toetstools.`;
+      const lijst = wijzigingen.map(w => `- ${w.wat}: ${w.n}x`).join('\n');
+      if (!a.bevestigd) return `NIET UITGEVOERD. Dit zou ik doen in "${c.name}": ${a.weghalen ? 'de link weghalen (tekst blijft staan)' : `"${oud}" vervangen door "${a.nieuwe_url}"`}\n${lijst}\n\nVraag de gebruiker of dit door mag gaan. Is het antwoord ja, roep deze tool dan opnieuw aan met "bevestigd": true.`;
+      for (const w of wijzigingen) await w.doe();
+      return `Bijgewerkt in "${c.name}":\n${lijst}`;
+    },
+  },
+  {
+    name: 'canvas_cursus_instellingen',
+    description: 'Toont of wijzigt cursusinstellingen: cursusnaam, cursuscode, de startpagina (modules, een eigen pagina, syllabus, opdrachten of activiteit) en het cursusmenu (onderdelen verbergen, tonen of verplaatsen). Zonder wijzigingen toont het de huidige instellingen en het menu. Startpagina en Instellingen in het menu kun je niet verbergen. In een cursus met studenten pas met "bevestigd": true.',
+    inputSchema: { type: 'object', required: ['cursus'], properties: {
+      cursus: { type: 'string' }, naam: { type: 'string' }, cursuscode: { type: 'string' },
+      startpagina: { type: 'string', enum: ['modules', 'pagina', 'syllabus', 'opdrachten', 'activiteit'], description: 'Wat studenten zien als ze de cursus openen. Bij pagina ook "voorpagina" meegeven.' },
+      voorpagina: { type: 'string', description: 'Titel van de pagina die de voorpagina wordt (bij startpagina pagina).' },
+      menu_verbergen: { type: 'array', items: { type: 'string' }, description: 'Menu-onderdelen (naam zoals in het menu, bijvoorbeeld Personen, Cijfers, Bestanden) die studenten niet zien.' },
+      menu_tonen: { type: 'array', items: { type: 'string' }, description: 'Verborgen menu-onderdelen weer tonen.' },
+      menu_volgorde: { type: 'array', items: { type: 'string' }, description: 'Menu-onderdelen in de gewenste volgorde (bovenaan eerst). Niet genoemde onderdelen komen erna.' },
+      bevestigd: { type: 'boolean' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const VIEW = { modules: 'modules', pagina: 'wiki', syllabus: 'syllabus', opdrachten: 'assignments', activiteit: 'feed' };
+      const VIEW_TEKST = Object.fromEntries(Object.entries(VIEW).map(([k, v]) => [v, k]));
+      const tabs = (await api('GET', `/courses/${c.id}/tabs`)).json || [];
+      const zoekTab = x => tabs.find(t => gelijk(t.label, x) || gelijk(t.id, x));
+      const wijzig = [a.naam, a.cursuscode, a.startpagina, a.menu_verbergen, a.menu_tonen, a.menu_volgorde].some(x => x !== undefined);
+      if (!wijzig) {
+        const voor = (await alles(`/courses/${c.id}/pages`)).find(p => p.front_page);
+        return [`Cursus ${c.id}: ${c.name}`, `Cursuscode: ${c.course_code}`, `Startpagina: ${VIEW_TEKST[c.default_view] || c.default_view}${voor ? ` (voorpagina: ${voor.title})` : ''}`,
+          `Gepubliceerd: ${c.workflow_state === 'available' ? 'ja' : 'nee'}`, '', 'MENU (in volgorde)',
+          ...tabs.sort((x, y) => (x.position || 99) - (y.position || 99)).map(t => `  ${t.position ?? '-'}. ${t.label}${t.hidden ? ' (verborgen voor studenten)' : ''}${['home', 'settings'].includes(t.id) ? ' (vast)' : ''}`)].join('\n');
+      }
+      const fouten = [], plan = [], acties = [];
+      const course = {};
+      if (a.naam) { course.name = a.naam; plan.push(`naam → "${a.naam}"`); }
+      if (a.cursuscode) { course.course_code = a.cursuscode; plan.push(`cursuscode → "${a.cursuscode}"`); }
+      if (a.startpagina) {
+        if (!VIEW[a.startpagina]) fouten.push(`startpagina "${a.startpagina}" kan niet`);
+        else {
+          if (a.startpagina === 'pagina') {
+            const p = a.voorpagina ? await zoekPagina(c.id, a.voorpagina) : (await alles(`/courses/${c.id}/pages`)).find(x => x.front_page);
+            if (!p) fouten.push(a.voorpagina ? `pagina "${a.voorpagina}" niet gevonden` : 'geef "voorpagina": de titel van de pagina');
+            else {
+              if (!p.published) fouten.push(`pagina "${p.title}" is niet gepubliceerd; publiceer die eerst, anders kan hij geen voorpagina zijn`);
+              acties.push(() => api('PUT', `/courses/${c.id}/pages/${encodeURIComponent(p.url)}`, { wiki_page: { front_page: true } }));
+              plan.push(`voorpagina → "${p.title}"`);
+            }
+          }
+          course.default_view = VIEW[a.startpagina]; plan.push(`startpagina → ${a.startpagina}`);
+        }
+      }
+      for (const [lijst, verbergen] of [[a.menu_verbergen, true], [a.menu_tonen, false]]) for (const x of lijst || []) {
+        const t = zoekTab(x);
+        if (!t) fouten.push(`menu-onderdeel "${x}" niet gevonden (kies uit: ${tabs.map(t => t.label).join(', ')})`);
+        else if (['home', 'settings'].includes(t.id)) fouten.push(`"${t.label}" kun je niet verbergen of verplaatsen`);
+        else { acties.push(() => api('PUT', `/courses/${c.id}/tabs/${t.id}`, { hidden: verbergen })); plan.push(`menu: ${t.label} ${verbergen ? 'verbergen' : 'tonen'}`); }
+      }
+      if (Array.isArray(a.menu_volgorde) && a.menu_volgorde.length) {
+        const vast = tabs.filter(t => t.id === 'home').length;
+        const gekozen = a.menu_volgorde.map(zoekTab);
+        if (gekozen.some(t => !t)) fouten.push(`menu_volgorde: niet gevonden: ${a.menu_volgorde.filter((x, i) => !gekozen[i]).join(', ')}`);
+        else if (gekozen.some(t => ['home', 'settings'].includes(t.id))) fouten.push('Startpagina en Instellingen staan vast in het menu');
+        else gekozen.forEach((t, i) => { acties.push(() => api('PUT', `/courses/${c.id}/tabs/${t.id}`, { position: vast + i + 1 })); });
+        if (!fouten.length) plan.push(`menuvolgorde: ${gekozen.map(t => t.label).join(', ')}`);
+      }
+      if (fouten.length) return `Niet gewijzigd:\n- ${fouten.join('\n- ')}`;
+      const stop = await controleer(c, plan.map(x => `- ${x}`).join('\n'), a.bevestigd);
+      if (stop) return stop;
+      for (const f of acties.filter((_, i) => i === 0 && course.default_view === 'wiki')) await f();
+      if (Object.keys(course).length) await api('PUT', `/courses/${c.id}`, { course });
+      for (const f of acties.filter((_, i) => !(i === 0 && course.default_view === 'wiki'))) await f();
+      return `Bijgewerkt in "${a.naam || c.name}":\n${plan.map(x => `- ${x}`).join('\n')}\n${instellingen().url}/courses/${c.id}/settings`;
+    },
+  },
+  {
+    name: 'canvas_opdrachtgroepen',
+    description: 'Toont de opdrachtgroepen van een cursus (zoals Toetsen en Opdrachten) met weging en de opdrachten en toetsen erin, en of de weging aan staat.',
+    inputSchema: { type: 'object', required: ['cursus'], properties: { cursus: { type: 'string' } } },
+    annotations: { readOnlyHint: true },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const groepen = await alles(`/courses/${c.id}/assignment_groups?include[]=assignments`);
+      const { json: cw } = await api('GET', `/courses/${c.id}`);
+      const r = [`Opdrachtgroepen "${c.name}" (weging ${cw.apply_assignment_group_weights ? 'aan' : 'uit'}):`];
+      let som = 0;
+      for (const g of groepen.sort((x, y) => x.position - y.position)) {
+        som += g.group_weight || 0;
+        r.push(`  [${g.id}] ${g.name}${cw.apply_assignment_group_weights ? ` (${g.group_weight}%)` : ''}`);
+        for (const o of g.assignments || []) r.push(`      - ${o.name} (${o.points_possible ?? 0} punten${o.published ? '' : ', niet gepubliceerd'})`);
+        if (!(g.assignments || []).length) r.push('      (leeg)');
+      }
+      if (cw.apply_assignment_group_weights && Math.round(som) !== 100) r.push(`Let op: de weging telt op tot ${som}%, niet 100%.`);
+      return r.join('\n');
+    },
+  },
+  {
+    name: 'canvas_opdrachtgroep_opslaan',
+    description: 'Maakt een opdrachtgroep of wijzigt een bestaande (op naam): nieuwe naam, weging in procenten, plek, en welke opdrachten en toetsen erin komen. Met "weging_gebruiken" zet je de weging voor de hele cursus aan of uit. In een cursus met studenten pas met "bevestigd": true, want het eindcijfer kan veranderen.',
+    inputSchema: { type: 'object', required: ['cursus'], properties: {
+      cursus: { type: 'string' }, naam: { type: 'string', description: 'Naam van de groep. Bestaat die niet, dan wordt hij gemaakt.' },
+      nieuwe_naam: { type: 'string' }, weging: { type: 'number', description: 'Percentage, bijvoorbeeld 40.' }, positie: { type: 'integer' },
+      opdrachten: { type: 'array', items: { type: 'string' }, description: 'Opdrachten en toetsen (naam of id) die naar deze groep gaan.' },
+      weging_gebruiken: { type: 'boolean', description: 'true: eindcijfer volgens de weging van de groepen; false: alle punten tellen gewoon op.' },
+      bevestigd: { type: 'boolean' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      if (!a.naam && a.weging_gebruiken === undefined) throw new Fout('Geef de naam van een opdrachtgroep, of "weging_gebruiken".');
+      const groepen = await alles(`/courses/${c.id}/assignment_groups`);
+      const g = a.naam ? groepen.find(x => gelijk(x.name, a.naam) || String(x.id) === String(a.naam).trim()) : null;
+      const plan = [], fouten = [];
+      let teVerplaatsen = [];
+      if (a.opdrachten && a.opdrachten.length) {
+        const alle = await alles(`/courses/${c.id}/assignments`);
+        teVerplaatsen = a.opdrachten.map(x => alle.find(o => String(o.id) === String(x).trim()) || alle.find(o => gelijk(o.name, x)) || x);
+        teVerplaatsen.filter(x => typeof x === 'string').forEach(x => fouten.push(`opdracht of toets "${x}" niet gevonden`));
+      }
+      if (a.weging !== undefined && !(a.weging >= 0 && a.weging <= 100)) fouten.push('weging moet tussen 0 en 100 liggen');
+      if (fouten.length) return `Niet gewijzigd:\n- ${fouten.join('\n- ')}`;
+      if (a.naam) plan.push(g ? `groep "${g.name}" wijzigen${a.nieuwe_naam ? ` → "${a.nieuwe_naam}"` : ''}${a.weging !== undefined ? `, weging ${a.weging}%` : ''}` : `nieuwe groep "${a.naam}"${a.weging !== undefined ? ` (${a.weging}%)` : ''}`);
+      if (teVerplaatsen.length) plan.push(`naar deze groep: ${teVerplaatsen.map(o => o.name).join(', ')}`);
+      if (a.weging_gebruiken !== undefined) plan.push(`weging ${a.weging_gebruiken ? 'aan' : 'uit'} voor de cursus`);
+      const stop = await controleer(c, plan.map(x => `- ${x}`).join('\n'), a.bevestigd);
+      if (stop) return stop;
+      let groep = g;
+      if (a.naam) {
+        const ag = {};
+        if (!g || a.nieuwe_naam) ag.name = a.nieuwe_naam || a.naam;
+        if (a.weging !== undefined) ag.group_weight = a.weging;
+        if (a.positie) ag.position = a.positie;
+        groep = g ? (Object.keys(ag).length ? (await api('PUT', `/courses/${c.id}/assignment_groups/${g.id}`, ag)).json : g)
+          : (await api('POST', `/courses/${c.id}/assignment_groups`, ag)).json;
+      }
+      for (const o of teVerplaatsen) await api('PUT', `/courses/${c.id}/assignments/${o.id}`, { assignment: { assignment_group_id: groep.id } });
+      if (a.weging_gebruiken !== undefined) await api('PUT', `/courses/${c.id}`, { course: { apply_assignment_group_weights: a.weging_gebruiken } });
+      const na = await alles(`/courses/${c.id}/assignment_groups`);
+      const som = na.reduce((t, x) => t + (x.group_weight || 0), 0);
+      const { json: cw } = await api('GET', `/courses/${c.id}`);
+      return `Bijgewerkt:\n${plan.map(x => `- ${x}`).join('\n')}` +
+        (cw.apply_assignment_group_weights && Math.round(som) !== 100 ? `\nLet op: de weging telt nu op tot ${som}%, niet 100%.` : '');
+    },
+  },
+  {
+    name: 'canvas_opdrachtgroep_verwijderen',
+    description: 'Verwijdert een opdrachtgroep. Geef "opdrachten_naar" (een andere groep) om de opdrachten en toetsen te bewaren; zonder dat worden ze mee verwijderd. Gebeurt alleen met "bevestigd": true, nadat de gebruiker uitdrukkelijk akkoord gaf.',
+    inputSchema: { type: 'object', required: ['cursus', 'naam'], properties: { cursus: { type: 'string' }, naam: { type: 'string' }, opdrachten_naar: { type: 'string' }, bevestigd: { type: 'boolean' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const groepen = await alles(`/courses/${c.id}/assignment_groups?include[]=assignments`);
+      const zoek = x => groepen.find(g => gelijk(g.name, x) || String(g.id) === String(x).trim());
+      const g = zoek(a.naam);
+      if (!g) return `Opdrachtgroep "${a.naam}" niet gevonden.`;
+      const naar = a.opdrachten_naar ? zoek(a.opdrachten_naar) : null;
+      if (a.opdrachten_naar && !naar) return `Opdrachtgroep "${a.opdrachten_naar}" niet gevonden.`;
+      if (naar && naar.id === g.id) return 'Kies voor opdrachten_naar een andere groep.';
+      const n = (g.assignments || []).length;
+      const stop = vraagOmVerwijderen(`de opdrachtgroep "${g.name}"` + (n ? (naar ? ` (de ${n} opdracht(en) erin gaan naar "${naar.name}")` : ` MET de ${n} opdracht(en) en toetsen erin`) : ''), a.bevestigd);
+      if (stop) return stop;
+      await api('DELETE', `/courses/${c.id}/assignment_groups/${g.id}${naar ? `?move_assignments_to=${naar.id}` : ''}`);
+      return `Verwijderd: opdrachtgroep "${g.name}"${naar && n ? `; ${n} opdracht(en) staan nu in "${naar.name}"` : ''}.`;
+    },
+  },
+  {
     name: 'canvas_cursusafbeelding_instellen',
     description: 'Stelt de cursusafbeelding in: de afbeelding op de cursuskaart in het dashboard. Geef een afbeelding op deze computer (pad, wordt geüpload naar Bestanden > Cursusafbeelding) of een bestaand bestand uit de cursus (bestand_id). Liggend formaat werkt het best, bijvoorbeeld 1200 x 675 pixels (Canvas toont de kaart in 262 x 146). Met "verwijderen": true haal je de afbeelding weg. In een cursus met studenten pas met "bevestigd": true.',
     inputSchema: {
@@ -1234,6 +1535,24 @@ function rubricTekst(o) {
     for (const n of k.ratings || []) r.push(`      ${n.points}: ${n.description}${n.long_description ? ` - ${n.long_description}` : ''}`);
   }
   return r;
+}
+
+function slaap(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function wachtOpKopie(nr, id, seconden) {
+  let m;
+  for (let i = 0; i <= seconden / 3; i++) {
+    m = (await api('GET', `/courses/${nr}/content_migrations/${id}`)).json;
+    if (['completed', 'failed'].includes(m.workflow_state)) break;
+    await slaap(3000);
+  }
+  const tekst = { completed: 'klaar', failed: 'MISLUKT' }[m.workflow_state] || `loopt nog (${m.workflow_state}); controleer straks met canvas_kopie_status`;
+  let meldingen = '';
+  if (['completed', 'failed'].includes(m.workflow_state)) {
+    const issues = await alles(`/courses/${nr}/content_migrations/${id}/migration_issues`);
+    if (issues.length) meldingen = `\nMeldingen van Canvas:\n${issues.slice(0, 15).map(x => `- ${x.issue_type}: ${x.description}`).join('\n')}${issues.length > 15 ? `\n- en nog ${issues.length - 15}` : ''}`;
+  }
+  return { tekst, meldingen };
 }
 
 function vraagOmVerwijderen(wat, bevestigd) {
@@ -1314,6 +1633,7 @@ async function toetsVragenLezen(nr, t) {
 }
 
 function klassiekeVraag(v, los) {
+  if (v.type === 'text_only_question') return { question_name: v.naam, question_text: casusKader({ titel: v.naam, html: v.tekst }, los), question_type: 'text_only_question', points_possible: 0, answers: [] };
   if (v.type === 'categorization' || v.type === 'ordering')
     throw new Fout(`Indeel- en sorteervragen kunnen alleen in New Quizzes, niet in een klassieke quiz. Maak de toets als New Quiz of zet de vraag als uitklapvraag op een pagina.`);
   if (v.type === 'matching_question') return {
@@ -1464,13 +1784,20 @@ function nieuwItem(v, los, schudden) {
       scoring_data: { value: ch.map(c => c.id) }, scoring_algorithm: 'DeepEquals' });
   } else throw new Fout(`Vraagtype ${v.type} kan niet in New Quizzes.`);
   if (Object.keys(feedback).length) entry.feedback = feedback;
+  if (v.casus) {
+    const k = casusKader(v.casus, los);
+    entry.item_body = k + entry.item_body;
+    if (entry.scoring_data && entry.scoring_data.working_item_body) entry.scoring_data.working_item_body = k + entry.scoring_data.working_item_body;
+  }
   return entry;
 }
 
-async function toetsVragen(nr, t, vragen, los, schudden) {
+function aantalVragen(vragen) { return vragen.filter(v => v.type !== 'text_only_question').length; }
+
+async function toetsVragen(nr, t, vragen, los, schudden, start = 1) {
   if (!t.nieuw) return vragenToevoegen(nr, t.id, vragen, los);
-  let pos = 1;
-  for (const v of vragen)
+  let pos = start;
+  for (const v of vragen.filter(x => x.type !== 'text_only_question'))
     await api('POST', nq(nr, `/${t.id}/items`), { item: { position: pos++, points_possible: v.punten, entry_type: 'Item', entry: nieuwItem(v, los, schudden) } });
 }
 
@@ -1617,11 +1944,20 @@ function alsHtml(s) {
 }
 function platteTekst(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
 
-function zetVragenOm(vragen, waar) {
+function zetVragenOm(vragen, waar, binnenCasus) {
   if (!Array.isArray(vragen) || !vragen.length) throw new Fout(`${waar}: heeft geen vragen.`);
   const fouten = [];
   const uit = vragen.map((v, i) => {
     const vw = `vraag ${i + 1}`;
+    if (v && v.type === 'casus') {
+      if (binnenCasus) { fouten.push(`${vw}: een casus kan niet in een casus`); return null; }
+      if (!platteTekst(v.tekst)) { fouten.push(`${vw}: casus heeft "tekst" nodig: de casustekst`); return null; }
+      let sub;
+      try { sub = zetVragenOm(v.vragen, `casus (${vw})`, true); } catch (e) { fouten.push(e.message.replace(/\n/g, ' ')); return null; }
+      const naam = v.titel || `Casus ${i + 1}`;
+      const casus = { titel: naam, html: alsHtml(v.tekst) };
+      return [{ naam, type: 'text_only_question', tekst: casus.html, punten: 0, opties: [] }, ...sub.map(x => ({ ...x, casus }))];
+    }
     const type = VRAAGTYPES[v.type];
     if (!type) { fouten.push(`${vw}: vraagtype "${v.type}" kan niet. Kies uit ${Object.keys(VRAAGTYPES).join(', ')}. Hotspotvragen blijven een pagina.`); return null; }
     if (!platteTekst(v.tekst)) fouten.push(`${vw}: vraagtekst ontbreekt`);
@@ -1688,7 +2024,12 @@ function zetVragenOm(vragen, waar) {
       feedback_goed: alsHtml(v.feedback_goed), feedback_fout: alsHtml(v.feedback_fout), feedback: alsHtml(v.feedback) };
   });
   if (fouten.length) throw new Fout(`${waar} niet gemaakt:\n- ${fouten.join('\n- ')}`);
-  return uit;
+  return uit.flat();
+}
+
+function casusKader(c, los) {
+  return `<div style="border: 1px solid #E2E8F0; border-left: 4px solid #2B6CB0; background: #F5F7FA; padding: 12px 16px; border-radius: 6px; margin-bottom: 12px;">` +
+    `<p style="margin: 0 0 6px; font-weight: bold; color: #1F3A5F;">${escHtml(c.titel)}</p>${los(c.html)}</div>`;
 }
 
 async function maakQuiz(nr, q, los) {
@@ -1752,10 +2093,12 @@ async function verwerk(v) {
           'Voorbeeld: "Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen." Niet beginnen met "De student kan"; geen kent, weet, begrijpt of is zich bewust van.',
           'AFBEELDINGEN. Haal afbeeldingen uit het lesmateriaal (bijvoorbeeld met pdfimages of door een stuk van een PDF-pagina als afbeelding op te slaan) en bewaar ze als bestand op deze computer. ' +
           'Zet in de HTML het volledige pad in src, met een korte alt-tekst: <img src="/pad/naar/foto.png" alt="..." style="max-width: 100%; height: auto;">. De server uploadt ze naar de cursus en vult de link in.',
-          'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) en sorteren (op volgorde zetten). Wil je dat studenten meteen kunnen oefenen, maak dan een oefentoets met meerdere pogingen. Hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
+          'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) sorteren (op volgorde zetten) en casus (een casustekst met meerdere vragen erbij; in New Quizzes staat de casus boven elke vraag, want Canvas laat geen los stimulusblok maken via de koppeling). Wil je dat studenten meteen kunnen oefenen, maak dan een oefentoets met meerdere pogingen. Hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
           'TEMPLATE. Vul je een pagina van de cursustemplate in (zoals Leeruitkomsten of Planning), lees die dan eerst met canvas_pagina_lezen en vervang alleen de voorbeeldtekst; laat menu en opmaak staan.',
           'AANPASSEN. Bestaande pagina\'s, opdrachten, toetsen (instellingen en losse vragen), modules, module-items, bestanden, discussies en de syllabus kun je wijzigen. ' +
           'MODULEVOORWAARDEN stel je in met canvas_module_wijzigen (op volgorde, vereiste modules, open vanaf) en per item met canvas_module_item_wijzigen (bekijken, bijdragen, inleveren, minimumscore, afvinken). ' +
+          'KOPIËREN tussen cursussen met canvas_inhoud_kopieren (modules, pagina\'s, opdrachten, toetsen, bestanden, discussies of alles). LINKS controleer je met canvas_links_controleren en herstel je met canvas_link_vervangen. ' +
+          'CURSUSINSTELLINGEN (naam, startpagina, menu) met canvas_cursus_instellingen. OPDRACHTGROEPEN en weging met canvas_opdrachtgroepen en canvas_opdrachtgroep_opslaan. ' +
           'RUBRICS maak je met canvas_rubric_maken bij een opdracht: per criterium niveaus met punten. Verzin geen beoordelingscriteria; gebruik wat de docent of het lesmateriaal geeft en laat het voorstel eerst zien. ' +
           'Lees eerst wat er staat (canvas_cursus_inhoud, canvas_pagina_lezen, canvas_opdracht_lezen, canvas_toets_lezen, canvas_bestanden) en verander alleen wat de gebruiker vraagt.',
           'VERWIJDEREN gebeurt alleen na uitdrukkelijk akkoord: noem precies wat er weggaat en wacht op een duidelijk ja, ook in een cursus zonder studenten.',

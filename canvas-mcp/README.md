@@ -17,6 +17,9 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Modules**, met kopjes en links.
 - **Modulevoorwaarden:** items op volgorde afronden, een module pas openen als de vorige af is of vanaf een datum, en per item wanneer het af is (bekijken, inleveren, minimumscore of afvinken).
 - **Rubrics** (beoordelingsmodellen) bij een opdracht, met criteria en niveaus. Ook weghalen kan.
+- **Casusvragen:** een casus of tekstfragment met meerdere vragen erbij. In New Quizzes staat de casus in een kader boven elke vraag.
+- **Inhoud kopiëren** van de ene cursus naar de andere: modules met hun inhoud, losse pagina's, opdrachten, toetsen, bestanden en discussies, of alles. Datums kun je weglaten.
+- **Opdrachtgroepen en weging**, bijvoorbeeld Toetsen 40% en Opdrachten 60%.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
 - **Sleepvragen** in New Quizzes: **indelen** (items naar de goede categorie slepen), **koppelen** (paren maken) en **sorteren** (stappen op volgorde zetten). Als oefentoets met onbeperkt pogingen kunnen studenten er meteen mee oefenen.
@@ -31,6 +34,8 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Modules:** naam, volgorde, publiceren, modulevoorwaarden en items verplaatsen, hernoemen of eruit halen.
 - **Bestanden:** vervangen, hernoemen, verplaatsen naar een map en verbergen.
 - **Discussies**, de **syllabus** en de **cursusafbeelding** (ook weghalen).
+- **Cursusinstellingen:** naam, cursuscode, startpagina en het cursusmenu (onderdelen verbergen, tonen of verplaatsen).
+- **Kapotte links:** laat Canvas alle links in de cursus controleren en vervang of verwijder een link overal tegelijk.
 
 **Verwijderen**
 - Pagina's, opdrachten, toetsen, losse toetsvragen, modules, bestanden en discussies.

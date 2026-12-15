@@ -28,8 +28,10 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 
 - **Pagina's:** maken en vullen met eigen of AI-gegenereerd lesmateriaal, in de gewenste opmaak.
 - **Modules:** aanmaken, structureren en organiseren, met modulevoorwaarden (op volgorde, eerst de vorige module af, minimumscore).
+- **Kopiëren:** modules, pagina's, opdrachten en toetsen van de ene cursus naar de andere, bijvoorbeeld van je sandbox naar de echte cursus.
+- **Onderhoud:** kapotte links opsporen en herstellen, cursusinstellingen en het cursusmenu aanpassen, opdrachtgroepen en weging instellen.
 - **Opdrachten:** maken in de gewenste opmaak, inclusief punten, deadlines en inlevervormen (tekst, bestand of link), met een rubric (beoordelingsmodel).
-- **Toetsen (New Quizzes):** samenstellen met meerkeuzevragen, juist/onjuist-vragen, vragen met meerdere juiste antwoorden, invulvragen, open vragen en sleepvragen: indelen, koppelen en sorteren.
+- **Toetsen (New Quizzes):** samenstellen met meerkeuzevragen, juist/onjuist-vragen, vragen met meerdere juiste antwoorden, invulvragen, open vragen, sleepvragen (indelen, koppelen en sorteren) en casusvragen.
 - **Bestanden:** genereren en toevoegen, zoals werkbladen en presentaties.
 - **Templatepagina's:** invullen volgens bestaande sjablonen, zoals Leeruitkomsten en Planning.
 - **Discussies:** aanmaken en aanpassen.

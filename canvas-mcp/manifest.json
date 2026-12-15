@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "canvas-mcp",
   "display_name": "Canvas voor docenten",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen en pas bestaande inhoud aan: pagina's, modules, opdrachten, toetsen, bestanden en discussies.",
-  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen en sleepvragen: indelen, koppelen, sorteren), bestanden, discussies, de syllabus, de cursusafbeelding, modulevoorwaarden en rubrics. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen en sleepvragen: indelen, koppelen, sorteren), bestanden, discussies, de syllabus, de cursusafbeelding, modulevoorwaarden, rubrics, opdrachtgroepen en cursusinstellingen. Kopieert inhoud tussen cursussen en spoort kapotte links op. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
   "author": {
     "name": "Nawfel Mouloudi"
   },
@@ -57,7 +57,7 @@
     },
     {
       "name": "canvas_quiz_maken",
-      "description": "Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Ook indeel-, koppel- en sorteervragen."
+      "description": "Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Ook indeel-, koppel-, sorteer- en casusvragen."
     },
     {
       "name": "canvas_bestand_uploaden",
@@ -150,6 +150,38 @@
     {
       "name": "canvas_rubric_verwijderen",
       "description": "Haalt de rubric van een opdracht weg."
+    },
+    {
+      "name": "canvas_inhoud_kopieren",
+      "description": "Kopieert modules, pagina's, opdrachten, toetsen, bestanden en discussies (of alles) naar een andere cursus."
+    },
+    {
+      "name": "canvas_kopie_status",
+      "description": "Toont of een kopie klaar is."
+    },
+    {
+      "name": "canvas_links_controleren",
+      "description": "Laat Canvas alle links in een cursus controleren en toont de kapotte links."
+    },
+    {
+      "name": "canvas_link_vervangen",
+      "description": "Vervangt of verwijdert een link overal in een cursus."
+    },
+    {
+      "name": "canvas_cursus_instellingen",
+      "description": "Toont of wijzigt naam, cursuscode, startpagina en het cursusmenu."
+    },
+    {
+      "name": "canvas_opdrachtgroepen",
+      "description": "Toont de opdrachtgroepen met weging en inhoud."
+    },
+    {
+      "name": "canvas_opdrachtgroep_opslaan",
+      "description": "Maakt of wijzigt een opdrachtgroep, weging en welke opdrachten erin staan."
+    },
+    {
+      "name": "canvas_opdrachtgroep_verwijderen",
+      "description": "Verwijdert een opdrachtgroep."
     },
     {
       "name": "canvas_cursusafbeelding_instellen",
