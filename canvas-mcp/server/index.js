@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.8.0';
+const VERSIE = '0.9.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -184,7 +184,7 @@ const VRAGEN_SCHEMA = {
           items: {
             type: 'object', required: ['type', 'tekst'],
             properties: {
-              type: { type: 'string', enum: ['meerkeuze', 'juist_onjuist', 'meerdere_antwoorden', 'invullen', 'open'] },
+              type: { type: 'string', enum: ['meerkeuze', 'juist_onjuist', 'meerdere_antwoorden', 'invullen', 'open', 'indelen', 'koppelen', 'sorteren'] },
               tekst: { type: 'string', description: 'De vraag, tekst of HTML.' },
               punten: { type: 'number', description: 'Standaard 1.' },
               opties: {
@@ -193,6 +193,18 @@ const VRAGEN_SCHEMA = {
               },
               antwoord: { type: 'boolean', description: 'Bij juist_onjuist: true als de stelling juist is.' },
               antwoorden: { type: 'array', items: { type: 'string' }, description: 'Bij invullen: de goede antwoorden.' },
+              categorieen: {
+                type: 'array', description: 'Bij indelen: de categorieën met de items die erin horen. Studenten slepen elk item naar de goede categorie.',
+                items: { type: 'object', required: ['naam', 'items'], properties: { naam: { type: 'string' }, items: { type: 'array', items: { type: 'string' } } } },
+              },
+              paren: {
+                type: 'array', description: 'Bij koppelen: de goede paren. Studenten kiezen bij elk links-item het juiste rechts-item.',
+                items: { type: 'object', required: ['links', 'rechts'], properties: { links: { type: 'string' }, rechts: { type: 'string' } } },
+              },
+              afleiders: { type: 'array', items: { type: 'string' }, description: 'Optioneel bij indelen en koppelen: foute keuzes die nergens bij horen.' },
+              volgorde: { type: 'array', items: { type: 'string' }, description: 'Bij sorteren: de items in de goede volgorde. Studenten krijgen ze door elkaar en slepen ze op volgorde.' },
+              label_boven: { type: 'string', description: 'Optioneel bij sorteren: label boven de lijst, bijvoorbeeld "Eerste stap".' },
+              label_onder: { type: 'string', description: 'Optioneel bij sorteren: label onder de lijst, bijvoorbeeld "Laatste stap".' },
               feedback: { type: 'string', description: 'Algemene feedback; bij een open vraag het modelantwoord.' },
               feedback_goed: { type: 'string' },
               feedback_fout: { type: 'string' },
@@ -433,7 +445,7 @@ const TOOLS = [
   },
   {
     name: 'canvas_quiz_maken',
-    description: 'Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Met "klassiek": true wordt het een klassieke quiz. Vraagtypes: meerkeuze, juist_onjuist, meerdere_antwoorden, invullen, open. Een quiz met een titel die al bestaat wordt niet overschreven. Schrijven in een cursus met studenten gebeurt pas met "bevestigd": true.',
+    description: 'Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Met "klassiek": true wordt het een klassieke quiz. Vraagtypes: meerkeuze, juist_onjuist, meerdere_antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) en sorteren (op volgorde zetten). Een quiz met een titel die al bestaat wordt niet overschreven. Schrijven in een cursus met studenten gebeurt pas met "bevestigd": true.',
     inputSchema: {
       type: 'object', required: ['cursus', 'titel', 'vragen'],
       properties: {
@@ -1052,9 +1064,10 @@ async function zoekOpdracht(nr, naamOfId) {
   return lijst.find(o => String(o.id) === String(naamOfId)) || lijst.find(o => gelijk(o.name, naamOfId)) || null;
 }
 
-const SLUG_NAAR_TYPE = { choice: 'meerkeuze', 'true-false': 'juist_onjuist', 'multi-answer': 'meerdere_antwoorden', 'rich-fill-blank': 'invullen', essay: 'open' };
+const SLUG_NAAR_TYPE = { choice: 'meerkeuze', 'true-false': 'juist_onjuist', 'multi-answer': 'meerdere_antwoorden', 'rich-fill-blank': 'invullen', essay: 'open',
+  categorization: 'indelen', matching: 'koppelen', ordering: 'sorteren' };
 const KLASSIEK_NAAR_TYPE = { multiple_choice_question: 'meerkeuze', true_false_question: 'juist_onjuist', multiple_answers_question: 'meerdere_antwoorden',
-  short_answer_question: 'invullen', essay_question: 'open' };
+  short_answer_question: 'invullen', essay_question: 'open', matching_question: 'koppelen' };
 
 async function zoekToets(nr, titelOfId) {
   const q = (await alleQuizzen(nr)).find(x => String(x.id) === String(titelOfId)) || (await alleQuizzen(nr)).find(x => gelijk(x.title, titelOfId));
@@ -1083,7 +1096,25 @@ async function zoekToets(nr, titelOfId) {
 async function toetsVragenLezen(nr, t) {
   if (t.nieuw) {
     return (await alles(nq(nr, `/${t.id}/items`))).filter(i => i.entry_type === 'Item').sort((a, b) => a.position - b.position).map(i => {
-      const e = i.entry, ch = (e.interaction_data && e.interaction_data.choices) || [];
+      const e = i.entry, d = e.interaction_data || {}, slug = e.interaction_type_slug;
+      const basis = { id: i.id, type: SLUG_NAAR_TYPE[slug] || slug, punten: i.points_possible, tekst: platteTekst(e.item_body) };
+      if (slug === 'categorization') {
+        const ds = d.distractors || {}, ingedeeld = new Set();
+        const opties = (e.scoring_data.value || []).map(c => { (c.scoring_data.value || []).forEach(x => ingedeeld.add(x));
+          return { tekst: `${platteTekst((d.categories || {})[c.id]?.item_body)}: ${(c.scoring_data.value || []).map(x => platteTekst(ds[x]?.item_body)).join(', ')}`, goed: true }; });
+        Object.keys(ds).filter(x => !ingedeeld.has(x)).forEach(x => opties.push({ tekst: `afleider: ${platteTekst(ds[x].item_body)}`, goed: false }));
+        return { ...basis, opties };
+      }
+      if (slug === 'matching') {
+        const opties = (d.questions || []).map(q => ({ tekst: `${platteTekst(q.item_body)} → ${e.scoring_data.value[q.id]}`, goed: true }));
+        ((e.scoring_data.edit_data || {}).distractors || []).forEach(x => opties.push({ tekst: `afleider: ${x}`, goed: false }));
+        return { ...basis, opties };
+      }
+      if (slug === 'ordering') {
+        const ch = d.choices || {};
+        return { ...basis, opties: (e.scoring_data.value || []).map((x, n) => ({ tekst: `${n + 1}. ${platteTekst(ch[x]?.item_body)}`, goed: true })) };
+      }
+      const ch = d.choices || [];
       const goed = Array.isArray(e.scoring_data.value) ? e.scoring_data.value.map(x => (x && x.id) || x) : [e.scoring_data.value];
       let opties = ch.map(c => ({ tekst: platteTekst(c.item_body), goed: goed.includes(c.id) }));
       if (e.interaction_type_slug === 'true-false') opties = [{ tekst: 'Juist', goed: e.scoring_data.value === true }, { tekst: 'Onjuist', goed: e.scoring_data.value === false }];
@@ -1093,10 +1124,21 @@ async function toetsVragenLezen(nr, t) {
   }
   return (await alles(`/courses/${nr}/quizzes/${t.id}/questions`)).sort((a, b) => a.position - b.position).map(v => ({
     id: v.id, type: KLASSIEK_NAAR_TYPE[v.question_type] || v.question_type, punten: v.points_possible, tekst: platteTekst(v.question_text),
-    opties: (v.answers || []).map(o => ({ tekst: o.text || platteTekst(o.html), goed: o.weight === 100 })) }));
+    opties: v.question_type === 'matching_question'
+      ? [...(v.answers || []).map(o => ({ tekst: `${o.left} → ${o.right}`, goed: true })),
+         ...String(v.matching_answer_incorrect_matches || '').split('\n').filter(Boolean).map(x => ({ tekst: `afleider: ${x}`, goed: false }))]
+      : (v.answers || []).map(o => ({ tekst: o.text || platteTekst(o.html), goed: o.weight === 100 })) }));
 }
 
 function klassiekeVraag(v, los) {
+  if (v.type === 'categorization' || v.type === 'ordering')
+    throw new Fout(`Indeel- en sorteervragen kunnen alleen in New Quizzes, niet in een klassieke quiz. Maak de toets als New Quiz of zet de vraag als uitklapvraag op een pagina.`);
+  if (v.type === 'matching_question') return {
+    question_name: v.naam, question_text: los(v.tekst), question_type: 'matching_question', points_possible: v.punten,
+    correct_comments_html: los(v.feedback_goed || ''), incorrect_comments_html: los(v.feedback_fout || ''), neutral_comments_html: los(v.feedback || ''),
+    answers: v.paren.map(x => ({ answer_match_left: x.links, answer_match_right: x.rechts, answer_weight: 100 })),
+    matching_answer_incorrect_matches: v.afleiders.join('\n'),
+  };
   return {
     question_name: v.naam, question_text: los(v.tekst), question_type: v.type, points_possible: v.punten,
     correct_comments_html: los(v.feedback_goed || ''), incorrect_comments_html: los(v.feedback_fout || ''), neutral_comments_html: los(v.feedback || ''),
@@ -1209,6 +1251,34 @@ function nieuwItem(v, los, schudden) {
   } else if (v.type === 'essay_question') {
     Object.assign(entry, { interaction_type_slug: 'essay', interaction_data: { rce: true, essay: null, word_count: true, file_upload: false,
       spell_check: true, word_limit_enabled: false, word_limit_max: null, word_limit_min: null }, properties: {}, scoring_data: { value: '' }, scoring_algorithm: 'None' });
+  } else if (v.type === 'categorization') {
+    const cats = v.categorieen.map(c => ({ id: crypto.randomUUID(), naam: c.naam, items: c.items.map(t => ({ id: crypto.randomUUID(), t })) }));
+    const alle = [...cats.flatMap(c => c.items), ...v.afleiders.map(t => ({ id: crypto.randomUUID(), t }))];
+    Object.assign(entry, { interaction_type_slug: 'categorization',
+      interaction_data: {
+        categories: Object.fromEntries(cats.map(c => [c.id, { id: c.id, item_body: escHtml(c.naam) }])),
+        distractors: Object.fromEntries(alle.map(x => [x.id, { id: x.id, item_body: escHtml(x.t) }])),
+        category_order: cats.map(c => c.id),
+      },
+      properties: { shuffle_rules: { questions: { shuffled: false } } },
+      scoring_data: { value: cats.map(c => ({ id: c.id, scoring_data: { value: c.items.map(x => x.id) }, scoring_algorithm: 'AllOrNothing' })), score_method: 'all_or_nothing' },
+      scoring_algorithm: 'Categorization' });
+  } else if (v.type === 'matching_question') {
+    const vragen = v.paren.map(x => ({ id: crypto.randomUUID(), item_body: escHtml(x.links) }));
+    const goed = [...new Set(v.paren.map(x => x.rechts))];
+    Object.assign(entry, { interaction_type_slug: 'matching',
+      interaction_data: { answers: [...goed, ...v.afleiders], questions: vragen },
+      properties: { shuffle_rules: { questions: { shuffled: schudden === true } } },
+      scoring_data: { value: Object.fromEntries(vragen.map((q, i) => [q.id, v.paren[i].rechts])),
+        edit_data: { matches: vragen.map((q, i) => ({ answer_body: v.paren[i].rechts, question_id: q.id, question_body: v.paren[i].links })), distractors: v.afleiders } },
+      scoring_algorithm: 'PartialDeep' });
+  } else if (v.type === 'ordering') {
+    const ch = v.volgorde.map(t => ({ id: crypto.randomUUID(), item_body: `<p>${escHtml(t)}</p>` }));
+    const labels = !!(v.label_boven || v.label_onder);
+    Object.assign(entry, { interaction_type_slug: 'ordering',
+      interaction_data: { choices: Object.fromEntries(ch.map(c => [c.id, c])) },
+      properties: { top_label: v.label_boven || '', bottom_label: v.label_onder || '', shuffle_rules: null, include_labels: labels, display_answers_paragraph: false },
+      scoring_data: { value: ch.map(c => c.id) }, scoring_algorithm: 'DeepEquals' });
   } else throw new Fout(`Vraagtype ${v.type} kan niet in New Quizzes.`);
   if (Object.keys(feedback).length) entry.feedback = feedback;
   return entry;
@@ -1354,7 +1424,8 @@ function inlevervormen(lijst, waar) {
 }
 
 const VRAAGTYPES = { meerkeuze: 'multiple_choice_question', juist_onjuist: 'true_false_question',
-  meerdere_antwoorden: 'multiple_answers_question', invullen: 'short_answer_question', open: 'essay_question' };
+  meerdere_antwoorden: 'multiple_answers_question', invullen: 'short_answer_question', open: 'essay_question',
+  indelen: 'categorization', koppelen: 'matching_question', sorteren: 'ordering' };
 
 function alsHtml(s) {
   s = String(s ?? '').trim();
@@ -1369,11 +1440,11 @@ function zetVragenOm(vragen, waar) {
   const uit = vragen.map((v, i) => {
     const vw = `vraag ${i + 1}`;
     const type = VRAAGTYPES[v.type];
-    if (!type) { fouten.push(`${vw}: vraagtype "${v.type}" kan niet. Kies uit ${Object.keys(VRAAGTYPES).join(', ')}. Sleep- en hotspotvragen blijven een pagina.`); return null; }
+    if (!type) { fouten.push(`${vw}: vraagtype "${v.type}" kan niet. Kies uit ${Object.keys(VRAAGTYPES).join(', ')}. Hotspotvragen blijven een pagina.`); return null; }
     if (!platteTekst(v.tekst)) fouten.push(`${vw}: vraagtekst ontbreekt`);
     const punten = v.punten ?? 1;
     if (!(punten > 0)) fouten.push(`${vw}: punten moeten groter zijn dan 0`);
-    let opties = [];
+    let opties = [], extra = {};
     if (v.type === 'juist_onjuist') {
       if (typeof v.antwoord !== 'boolean') fouten.push(`${vw}: juist_onjuist heeft "antwoord": true of false`);
       opties = [{ tekst: 'Juist', goed: v.antwoord === true, feedback: v.feedback_juist || '' }, { tekst: 'Onjuist', goed: v.antwoord === false, feedback: v.feedback_onjuist || '' }];
@@ -1381,6 +1452,43 @@ function zetVragenOm(vragen, waar) {
       const a = typeof v.antwoorden === 'string' ? [v.antwoorden] : v.antwoorden;
       if (!Array.isArray(a) || !a.length || a.some(x => !String(x).trim())) fouten.push(`${vw}: invullen heeft "antwoorden": een lijst met goede antwoorden`);
       else opties = a.map(x => ({ tekst: String(x).trim(), goed: true }));
+    } else if (v.type === 'indelen' || v.type === 'koppelen' || v.type === 'sorteren') {
+      const tekstLijst = (l, naam) => {
+        if (l === undefined || l === null) return [];
+        if (!Array.isArray(l)) { fouten.push(`${vw}: "${naam}" moet een lijst zijn`); return []; }
+        const t = l.map(x => String(x ?? '').trim());
+        if (t.some(x => !x)) fouten.push(`${vw}: "${naam}" bevat een lege tekst`);
+        return t;
+      };
+      const uniek = (l, wat) => { if (new Set(l.map(x => x.toLowerCase())).size !== l.length) fouten.push(`${vw}: ${wat} komen dubbel voor`); };
+      const afleiders = tekstLijst(v.afleiders, 'afleiders');
+      if (v.type === 'indelen') {
+        if (!Array.isArray(v.categorieen) || v.categorieen.length < 2) fouten.push(`${vw}: indelen heeft "categorieen" nodig: minstens 2, elk met een naam en items`);
+        else {
+          const cats = v.categorieen.map((c, j) => ({ naam: String(c && c.naam || '').trim(), items: tekstLijst(c && c.items, `categorieen[${j + 1}].items`) }));
+          if (cats.some(c => !c.naam)) fouten.push(`${vw}: elke categorie heeft een naam nodig`);
+          if (cats.some(c => !c.items.length)) fouten.push(`${vw}: elke categorie heeft minstens één item nodig`);
+          uniek(cats.map(c => c.naam), 'categorienamen');
+          uniek([...cats.flatMap(c => c.items), ...afleiders], 'items (ook afleiders)');
+          extra = { categorieen: cats, afleiders };
+        }
+      } else if (v.type === 'koppelen') {
+        if (!Array.isArray(v.paren) || v.paren.length < 2) fouten.push(`${vw}: koppelen heeft "paren" nodig: minstens 2, elk met links en rechts`);
+        else {
+          const paren = v.paren.map(x => ({ links: String(x && x.links || '').trim(), rechts: String(x && x.rechts || '').trim() }));
+          if (paren.some(x => !x.links || !x.rechts)) fouten.push(`${vw}: elk paar heeft "links" en "rechts" nodig`);
+          uniek(paren.map(x => x.links), 'linker items');
+          const rechts = [...new Set(paren.map(x => x.rechts))];
+          if (afleiders.some(x => rechts.some(r => r.toLowerCase() === x.toLowerCase()))) fouten.push(`${vw}: een afleider is ook een goed antwoord`);
+          uniek(afleiders, 'afleiders');
+          extra = { paren, afleiders };
+        }
+      } else {
+        const volgorde = tekstLijst(v.volgorde, 'volgorde');
+        if (volgorde.length < 2) fouten.push(`${vw}: sorteren heeft "volgorde" nodig: minstens 2 items in de goede volgorde`);
+        uniek(volgorde, 'items in de volgorde');
+        extra = { volgorde, label_boven: String(v.label_boven || '').trim(), label_onder: String(v.label_onder || '').trim() };
+      }
     } else if (v.type !== 'open') {
       if (!Array.isArray(v.opties) || v.opties.length < 2) fouten.push(`${vw}: minstens 2 antwoordopties nodig`);
       else {
@@ -1393,7 +1501,7 @@ function zetVragenOm(vragen, waar) {
         opties = v.opties.map(o => ({ tekst: platteTekst(alsHtml(o.tekst)), html: String(o.tekst || '').includes('<') ? o.tekst : '', goed: o.goed === true, feedback: alsHtml(o.feedback) }));
       }
     }
-    return { naam: v.titel || `Vraag ${i + 1}`, type, tekst: alsHtml(v.tekst), punten, opties,
+    return { naam: v.titel || `Vraag ${i + 1}`, type, tekst: alsHtml(v.tekst), punten, opties, ...extra,
       feedback_goed: alsHtml(v.feedback_goed), feedback_fout: alsHtml(v.feedback_fout), feedback: alsHtml(v.feedback) };
   });
   if (fouten.length) throw new Fout(`${waar} niet gemaakt:\n- ${fouten.join('\n- ')}`);
@@ -1461,7 +1569,7 @@ async function verwerk(v) {
           'Voorbeeld: "Behandelt brandwondenslachtoffers volgens de EHBO-richtlijnen." Niet beginnen met "De student kan"; geen kent, weet, begrijpt of is zich bewust van.',
           'AFBEELDINGEN. Haal afbeeldingen uit het lesmateriaal (bijvoorbeeld met pdfimages of door een stuk van een PDF-pagina als afbeelding op te slaan) en bewaar ze als bestand op deze computer. ' +
           'Zet in de HTML het volledige pad in src, met een korte alt-tekst: <img src="/pad/naar/foto.png" alt="..." style="max-width: 100%; height: auto;">. De server uploadt ze naar de cursus en vult de link in.',
-          'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open. Sleep-, koppel- en hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
+          'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) en sorteren (op volgorde zetten). Wil je dat studenten meteen kunnen oefenen, maak dan een oefentoets met meerdere pogingen. Hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
           'TEMPLATE. Vul je een pagina van de cursustemplate in (zoals Leeruitkomsten of Planning), lees die dan eerst met canvas_pagina_lezen en vervang alleen de voorbeeldtekst; laat menu en opmaak staan.',
           'AANPASSEN. Bestaande pagina\'s, opdrachten, toetsen (instellingen en losse vragen), modules, module-items, bestanden, discussies en de syllabus kun je wijzigen. ' +
           'Lees eerst wat er staat (canvas_cursus_inhoud, canvas_pagina_lezen, canvas_opdracht_lezen, canvas_toets_lezen, canvas_bestanden) en verander alleen wat de gebruiker vraagt.',

@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "canvas-mcp",
   "display_name": "Canvas voor docenten",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen en pas bestaande inhoud aan: pagina's, modules, opdrachten, toetsen, bestanden en discussies.",
-  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen), bestanden, discussies, de syllabus en de cursusafbeelding. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen en sleepvragen: indelen, koppelen, sorteren), bestanden, discussies, de syllabus en de cursusafbeelding. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
   "author": {
     "name": "Nawfel Mouloudi"
   },
@@ -57,7 +57,7 @@
     },
     {
       "name": "canvas_quiz_maken",
-      "description": "Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen)."
+      "description": "Maakt een toets in Canvas met vragen, standaard als New Quiz (de nieuwe toetsen). Ook indeel-, koppel- en sorteervragen."
     },
     {
       "name": "canvas_bestand_uploaden",

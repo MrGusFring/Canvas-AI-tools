@@ -17,6 +17,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Modules**, met kopjes en links.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
+- **Sleepvragen** in New Quizzes: **indelen** (items naar de goede categorie slepen), **koppelen** (paren maken) en **sorteren** (stappen op volgorde zetten). Als oefentoets met onbeperkt pogingen kunnen studenten er meteen mee oefenen.
 - **Bestanden**, **discussies** en de **syllabus**.
 - De **cursusafbeelding** op de cursuskaart in het dashboard: een afbeelding van je computer, of een afbeelding die de AI voor je heeft gemaakt.
 - **Pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
@@ -113,5 +114,7 @@ Start een nieuwe chat (Claude-app) of een nieuwe sessie (Claude Code of Codex). 
 > Maak een opdracht "Reflectieverslag" van 10 punten, inleveren als bestand, deadline 15 maart.
 
 > Maak een toets met tien meerkeuzevragen over dit hoofdstuk.
+
+> Maak een oefentoets met een indeelvraag, een koppelvraag en een sorteervraag over dit hoofdstuk.
 
 De AI laat eerst zien wat hij gaat maken. Daarna zet hij het in Canvas en geeft hij je de link. Kijk het na en maak elke toets één keer in *Studentweergave*. Publiceer pas daarna.
