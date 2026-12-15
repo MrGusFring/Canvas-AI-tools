@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.7.1';
+const VERSIE = '0.8.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -75,7 +75,7 @@ const TOEGESTAAN = [
   /^\/courses\/\d+\/quizzes(\/\d+(\/(questions|items)(\/\d+)?)?)?$/,
   /^\/files\/\d+(\/create_success)?$/,
 ];
-const TOEGESTANE_INCLUDE = new Set(['total_students', 'items']);
+const TOEGESTANE_INCLUDE = new Set(['total_students', 'items', 'course_image']);
 const VERBODEN_PARAM = /^(user_id|student_ids?|student_id|as_user_id|grading_period_id|enrollment_type|enrollment_state)$/;
 
 function controleerPrivacy(adres) {
@@ -992,6 +992,50 @@ const TOOLS = [
       const up = await uploadLokaleBestanden(c.id, a.html, 'Afbeeldingen');
       await api('PUT', `/courses/${c.id}`, { course: { syllabus_body: up.html } });
       return `Bijgewerkt: syllabus van "${c.name}".\n${instellingen().url}/courses/${c.id}/assignments/syllabus`;
+    },
+  },
+  {
+    name: 'canvas_cursusafbeelding_instellen',
+    description: 'Stelt de cursusafbeelding in: de afbeelding op de cursuskaart in het dashboard. Geef een afbeelding op deze computer (pad, wordt geüpload naar Bestanden > Cursusafbeelding) of een bestaand bestand uit de cursus (bestand_id). Liggend formaat werkt het best, bijvoorbeeld 1200 x 675 pixels (Canvas toont de kaart in 262 x 146). Met "verwijderen": true haal je de afbeelding weg. In een cursus met studenten pas met "bevestigd": true.',
+    inputSchema: {
+      type: 'object', required: ['cursus'],
+      properties: {
+        cursus: { type: 'string', description: 'Cursusnummer of link.' },
+        pad: { type: 'string', description: 'Volledig pad naar een afbeelding (jpg, png, gif) op deze computer.' },
+        bestand_id: { type: 'string', description: 'Of: het nummer van een afbeelding die al in Bestanden van de cursus staat.' },
+        verwijderen: { type: 'boolean', description: 'true: haal de cursusafbeelding weg.' },
+        bevestigd: { type: 'boolean', description: 'Alleen true na akkoord van de gebruiker.' },
+      },
+    },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      if (a.verwijderen) {
+        const stop = await controleer(c, `- de cursusafbeelding van "${c.name}" weghalen`, a.bevestigd);
+        if (stop) return stop;
+        await api('PUT', `/courses/${c.id}`, { course: { remove_image: true } });
+        return `Cursusafbeelding weggehaald bij "${c.name}". Het bestand zelf staat nog in Bestanden.`;
+      }
+      if (!a.pad && !a.bestand_id) throw new Fout('Geef een pad naar een afbeelding of een bestand_id.');
+      let f;
+      if (a.pad) {
+        const pad = lokaalPad(a.pad);
+        if (!/\.(jpe?g|png|gif)$/i.test(pad)) throw new Fout('Gebruik een jpg-, png- of gif-afbeelding.');
+        const stop = await controleer(c, `- "${path.basename(pad)}" uploaden en instellen als cursusafbeelding van "${c.name}"`, a.bevestigd);
+        if (stop) return stop;
+        f = await uploadNaarCursus(c.id, pad, 'Cursusafbeelding');
+      } else {
+        const id = String(a.bestand_id).trim();
+        if (!/^\d+$/.test(id)) throw new Fout('bestand_id moet een nummer zijn. Zoek het op met canvas_bestanden.');
+        f = (await api('GET', `/courses/${c.id}/files/${id}`, undefined, { niet_gevonden: `Bestand ${id} niet gevonden in deze cursus.` })).json;
+        if (!/^image\//.test(f['content-type'] || '')) throw new Fout(`"${f.display_name}" is geen afbeelding.`);
+        const stop = await controleer(c, `- "${f.display_name}" instellen als cursusafbeelding van "${c.name}"`, a.bevestigd);
+        if (stop) return stop;
+      }
+      await api('PUT', `/courses/${c.id}`, { course: { image_id: f.id } });
+      const { json } = await api('GET', `/courses/${c.id}?include[]=course_image`);
+      const gelukt = !!(json && json.image_download_url);
+      return `${gelukt ? 'Ingesteld' : 'Verstuurd (Canvas bevestigde het niet; kijk even in Instellingen)'}: "${f.display_name}" als cursusafbeelding van "${c.name}".\n` +
+        `Bekijk het op het dashboard: ${instellingen().url}/\nInstellingen: ${instellingen().url}/courses/${c.id}/settings`;
     },
   },
 ];

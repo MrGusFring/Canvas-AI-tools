@@ -18,6 +18,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
 - **Bestanden**, **discussies** en de **syllabus**.
+- De **cursusafbeelding** op de cursuskaart in het dashboard: een afbeelding van je computer, of een afbeelding die de AI voor je heeft gemaakt.
 - **Pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
 
 **Aanpassen**
@@ -26,7 +27,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Toetsen:** vragen toevoegen, wijzigen of verwijderen, en instellingen als titel, pogingen, tijdslimiet, schudden, deadline, beschikbaarheid en publiceren.
 - **Modules:** naam, volgorde, publiceren en items verplaatsen, hernoemen of eruit halen.
 - **Bestanden:** vervangen, hernoemen, verplaatsen naar een map en verbergen.
-- **Discussies** en de **syllabus**.
+- **Discussies**, de **syllabus** en de **cursusafbeelding** (ook weghalen).
 
 **Verwijderen**
 - Pagina's, opdrachten, toetsen, losse toetsvragen, modules, bestanden en discussies.
