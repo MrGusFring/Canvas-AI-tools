@@ -7,44 +7,39 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 ## Wat kun je ermee?
 
 **Bekijken**
-- Je cursussen, en wat erin staat: modules, pagina's, opdrachten, toetsen, discussies en bestanden.
-- Een pagina, opdracht of toets lezen, met alle instellingen en vragen.
+- Je cursussen, en wat erin staat: modules (met voorwaarden), pagina's, opdrachten, toetsen, discussies en bestanden.
+- Een pagina, opdracht (met rubric) of toets lezen, met alle instellingen en vragen.
+- Cursusinstellingen, het cursusmenu en de opdrachtgroepen met hun weging.
 
-**Maken**
-- Een **complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
-- **Pagina's** met leeruitkomsten, in de opmaak die jij wilt. Vraag het gewoon in de chat. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
+**Maken en aanpassen, per onderdeel**
+- **Complete les of cursus in één keer**, vanuit je lesmateriaal of vanuit wat je eerder met de AI hebt gemaakt.
+- **Pagina's:** maken en aanpassen, met leeruitkomsten en in de opmaak die jij wilt (vraag je niets, dan krijg je een rustige, nette standaardopmaak). Titel, publiceren of verbergen, en de voorpagina instellen. Ook **pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint, met een korte beschrijving (alt-tekst). In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
-- **Modules**, met kopjes en links.
-- **Modulevoorwaarden:** items op volgorde afronden, een module pas openen als de vorige af is of vanaf een datum, en per item wanneer het af is (bekijken, inleveren, minimumscore of afvinken).
-- **Rubrics** (beoordelingsmodellen) bij een opdracht, met criteria en niveaus. Ook weghalen kan.
-- **Casusvragen:** een casus of tekstfragment met meerdere vragen erbij. In New Quizzes staat de casus in een kader boven elke vraag.
-- **Inhoud kopiëren** van de ene cursus naar de andere: modules met hun inhoud, losse pagina's, opdrachten, toetsen, bestanden en discussies, of alles. Datums kun je weglaten.
-- **Opdrachtgroepen en weging**, bijvoorbeeld Toetsen 40% en Opdrachten 60%.
-- **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
-- **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
+- **Modules:** maken, naam, volgorde, publiceren, kopjes en links, en items toevoegen, verplaatsen, hernoemen of eruit halen.
+- **Modulevoorwaarden:** items op volgorde afronden, een module pas openen als de vorige af is of vanaf een datum, en per item wanneer het af is (bekijken, bijdragen, inleveren, minimumscore of afvinken).
+- **Opdrachten:** maken en aanpassen, met beschrijving, punten, inlevervorm (tekst, bestand of link), deadline, beschikbaar van/tot, aantal pogingen en toegestane bestandstypes.
+- **Rubrics** (beoordelingsmodellen) bij een opdracht, met criteria en niveaus. Vervangen kan ook.
+- **Opdrachtgroepen en weging:** groepen maken en hernoemen, bijvoorbeeld Toetsen 40% en Opdrachten 60%, opdrachten en toetsen erin zetten, en de weging aan- of uitzetten.
+- **Toetsen** als New Quizzes (klassieke quizzen kan ook): toets of oefentoets, titel, pogingen, tijdslimiet, schudden, goede antwoorden tonen, deadline, beschikbaarheid en publiceren. Vragen toevoegen, wijzigen of verwijderen.
+- **Vraagtypes:** meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback.
 - **Sleepvragen** in New Quizzes: **indelen** (items naar de goede categorie slepen), **koppelen** (paren maken) en **sorteren** (stappen op volgorde zetten). Als oefentoets met onbeperkt pogingen kunnen studenten er meteen mee oefenen.
-- **Bestanden**, **discussies** en de **syllabus**.
-- De **cursusafbeelding** op de cursuskaart in het dashboard: een afbeelding van je computer, of een afbeelding die de AI voor je heeft gemaakt.
-- **Pagina's van de cursustemplate** invullen, zoals Leeruitkomsten en Planning.
-
-**Aanpassen**
-- **Pagina's:** inhoud en titel, publiceren of verbergen.
-- **Opdrachten:** beschrijving, naam, punten, inlevervorm, deadline, beschikbaar van/tot, aantal pogingen en toegestane bestandstypes.
-- **Toetsen:** vragen toevoegen, wijzigen of verwijderen, en instellingen als titel, pogingen, tijdslimiet, schudden, deadline, beschikbaarheid en publiceren.
-- **Modules:** naam, volgorde, publiceren, modulevoorwaarden en items verplaatsen, hernoemen of eruit halen.
-- **Bestanden:** vervangen, hernoemen, verplaatsen naar een map en verbergen.
-- **Discussies**, de **syllabus** en de **cursusafbeelding** (ook weghalen).
+- **Casusvragen:** een casus of tekstfragment met meerdere vragen erbij. In New Quizzes staat de casus in een kader boven elke vraag.
+- **Bestanden:** uploaden, vervangen, hernoemen, verplaatsen naar een map en verbergen.
+- **Discussies** en de **syllabus:** maken en aanpassen.
+- **Cursusafbeelding** op de cursuskaart in het dashboard: een afbeelding van je computer, of een afbeelding die de AI voor je heeft gemaakt. Weghalen kan ook.
 - **Cursusinstellingen:** naam, cursuscode, startpagina en het cursusmenu (onderdelen verbergen, tonen of verplaatsen).
-- **Kapotte links:** laat Canvas alle links in de cursus controleren en vervang of verwijder een link overal tegelijk.
+- **Inhoud kopiëren** van de ene cursus naar de andere, bijvoorbeeld van je sandbox naar de echte cursus: modules met hun inhoud, losse pagina's, opdrachten, toetsen, bestanden en discussies, of alles. Datums kun je weglaten.
+- **Kapotte links:** laat Canvas alle links in de cursus controleren, en vervang of verwijder een link overal tegelijk.
 
 **Verwijderen**
-- Pagina's, opdrachten, toetsen, losse toetsvragen, modules, bestanden en discussies.
-- Dit gebeurt **alleen nadat je in de chat akkoord geeft**. De AI zegt eerst precies wat er weggaat.
+- Pagina's, opdrachten, toetsen, losse toetsvragen, modules, module-items, bestanden, discussies, rubrics en opdrachtgroepen.
+- Dit gebeurt **altijd pas nadat je in de chat akkoord geeft**, ook in een cursus zonder studenten. De AI zegt eerst precies wat er weggaat.
+- In een cursus mét studenten vraagt de AI ook bij maken en aanpassen eerst om akkoord.
 
 **Wat het bewust níet kan**
 - Berichten of aankondigingen sturen.
-- Cijfers geven of bekijken.
-- Studentgegevens bekijken.
+- Cijfers geven of bekijken, ook niet via een rubric.
+- Studentgegevens, inleveringen of beoordelingen bekijken. De koppeling blokkeert dat zelf, wat je de AI ook vraagt.
 
 **Veiligheid**
 - Je werkt met **je eigen token**, dus alleen in cursussen waar jij docent bent.
