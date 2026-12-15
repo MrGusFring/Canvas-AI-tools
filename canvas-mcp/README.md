@@ -15,6 +15,8 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Pagina's** met leeruitkomsten, in de opmaak die jij wilt. Vraag het gewoon in de chat. Vraag je niets, dan krijg je een rustige, nette standaardopmaak.
 - **Afbeeldingen** uit je lesmateriaal, bijvoorbeeld uit een PDF of PowerPoint, met een korte beschrijving (alt-tekst). In de gewone chat van de Claude-app moeten de afbeeldingen als losse bestanden op je computer staan.
 - **Modules**, met kopjes en links.
+- **Modulevoorwaarden:** items op volgorde afronden, een module pas openen als de vorige af is of vanaf een datum, en per item wanneer het af is (bekijken, inleveren, minimumscore of afvinken).
+- **Rubrics** (beoordelingsmodellen) bij een opdracht, met criteria en niveaus. Ook weghalen kan.
 - **Opdrachten** waarin studenten iets inleveren (tekst, bestand of link).
 - **Toetsen** als New Quizzes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen en open vragen, met feedback. Klassieke quizzen kan ook.
 - **Sleepvragen** in New Quizzes: **indelen** (items naar de goede categorie slepen), **koppelen** (paren maken) en **sorteren** (stappen op volgorde zetten). Als oefentoets met onbeperkt pogingen kunnen studenten er meteen mee oefenen.
@@ -26,7 +28,7 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 - **Pagina's:** inhoud en titel, publiceren of verbergen.
 - **Opdrachten:** beschrijving, naam, punten, inlevervorm, deadline, beschikbaar van/tot, aantal pogingen en toegestane bestandstypes.
 - **Toetsen:** vragen toevoegen, wijzigen of verwijderen, en instellingen als titel, pogingen, tijdslimiet, schudden, deadline, beschikbaarheid en publiceren.
-- **Modules:** naam, volgorde, publiceren en items verplaatsen, hernoemen of eruit halen.
+- **Modules:** naam, volgorde, publiceren, modulevoorwaarden en items verplaatsen, hernoemen of eruit halen.
 - **Bestanden:** vervangen, hernoemen, verplaatsen naar een map en verbergen.
 - **Discussies**, de **syllabus** en de **cursusafbeelding** (ook weghalen).
 

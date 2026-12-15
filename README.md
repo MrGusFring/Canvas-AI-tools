@@ -27,8 +27,8 @@ De AI leest je lesmateriaal, maakt er nette, professioneel opgemaakte pagina's v
 ## Wat kun je maken?
 
 - **Pagina's:** maken en vullen met eigen of AI-gegenereerd lesmateriaal, in de gewenste opmaak.
-- **Modules:** aanmaken, structureren en organiseren.
-- **Opdrachten:** maken in de gewenste opmaak, inclusief punten, deadlines en inlevervormen (tekst, bestand of link).
+- **Modules:** aanmaken, structureren en organiseren, met modulevoorwaarden (op volgorde, eerst de vorige module af, minimumscore).
+- **Opdrachten:** maken in de gewenste opmaak, inclusief punten, deadlines en inlevervormen (tekst, bestand of link), met een rubric (beoordelingsmodel).
 - **Toetsen (New Quizzes):** samenstellen met meerkeuzevragen, juist/onjuist-vragen, vragen met meerdere juiste antwoorden, invulvragen, open vragen en sleepvragen: indelen, koppelen en sorteren.
 - **Bestanden:** genereren en toevoegen, zoals werkbladen en presentaties.
 - **Templatepagina's:** invullen volgens bestaande sjablonen, zoals Leeruitkomsten en Planning.

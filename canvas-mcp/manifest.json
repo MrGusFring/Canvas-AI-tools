@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "canvas-mcp",
   "display_name": "Canvas voor docenten",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Zet lesmateriaal direct in je eigen Canvas-cursussen en pas bestaande inhoud aan: pagina's, modules, opdrachten, toetsen, bestanden en discussies.",
-  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen en sleepvragen: indelen, koppelen, sorteren), bestanden, discussies, de syllabus en de cursusafbeelding. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
+  "long_description": "Werkt met je eigen Canvas-token, dus alleen in cursussen waar jij docent bent. Maakt, wijzigt en verwijdert: pagina's, modules, opdrachten, toetsen (New Quizzes en klassiek, ook losse vragen en sleepvragen: indelen, koppelen, sorteren), bestanden, discussies, de syllabus, de cursusafbeelding, modulevoorwaarden en rubrics. Afbeeldingen uit je lesmateriaal komen mee op de pagina. Opmaak naar jouw wens. Verwijderen gebeurt alleen na jouw uitdrukkelijke akkoord; in een cursus met studenten vraagt de AI ook bij wijzigen eerst om akkoord. Geen berichten, aankondigingen, cijfers of studentgegevens.",
   "author": {
     "name": "Nawfel Mouloudi"
   },
@@ -49,7 +49,7 @@
     },
     {
       "name": "canvas_module_item_toevoegen",
-      "description": "Voegt een item toe aan een module: een bestaande pagina, opdracht, quiz of bestand (op titel), een externe link of een tussenkop."
+      "description": "Voegt een item toe aan een module: een bestaande pagina, opdracht, quiz of bestand (op titel), een externe link of een tussenkop. Optioneel met een voorwaarde (bekijken, inleveren, minimumscore)."
     },
     {
       "name": "canvas_opdracht_opslaan",
@@ -73,7 +73,7 @@
     },
     {
       "name": "canvas_opdracht_lezen",
-      "description": "Toont een opdracht: beschrijving en alle instellingen (punten, inlevervorm, deadline, beschikbaar van/tot, pogingen, toegestane bestandstypes, gepubli"
+      "description": "Toont een opdracht: beschrijving, instellingen en de rubric."
     },
     {
       "name": "canvas_opdracht_verwijderen",
@@ -105,7 +105,7 @@
     },
     {
       "name": "canvas_module_wijzigen",
-      "description": "Wijzigt een module: naam, plek in de lijst, publiceren of verbergen, en of studenten de items op volgorde moeten doorlopen."
+      "description": "Wijzigt een module: naam, plek, publiceren en modulevoorwaarden (op volgorde, vereiste modules, open vanaf)."
     },
     {
       "name": "canvas_module_verwijderen",
@@ -113,7 +113,7 @@
     },
     {
       "name": "canvas_module_item_wijzigen",
-      "description": "Wijzigt een item in een module: titel, inspringen, plek, publiceren of verbergen, of verplaatsen naar een andere module."
+      "description": "Wijzigt een item in een module: titel, inspringen, plek, publiceren, verplaatsen of de voorwaarde waarmee het af is."
     },
     {
       "name": "canvas_module_item_verwijderen",
@@ -142,6 +142,14 @@
     {
       "name": "canvas_syllabus_opslaan",
       "description": "Vervangt de tekst van de syllabus van de cursus."
+    },
+    {
+      "name": "canvas_rubric_maken",
+      "description": "Maakt een rubric (beoordelingsmodel) met criteria en niveaus en koppelt die aan een opdracht."
+    },
+    {
+      "name": "canvas_rubric_verwijderen",
+      "description": "Haalt de rubric van een opdracht weg."
     },
     {
       "name": "canvas_cursusafbeelding_instellen",

@@ -20,7 +20,7 @@ const path = require('path');
 const readline = require('readline');
 
 const NAAM = 'canvas-mcp';
-const VERSIE = '0.9.0';
+const VERSIE = '0.10.0';
 const STANDAARD_URL = 'https://summacollege.instructure.com';  // te wijzigen met CANVAS_URL
 const PROTOCOLLEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -74,8 +74,10 @@ const TOEGESTAAN = [
   /^\/courses\/\d+\/modules(\/\d+(\/items(\/\d+)?)?)?$/,
   /^\/courses\/\d+\/quizzes(\/\d+(\/(questions|items)(\/\d+)?)?)?$/,
   /^\/files\/\d+(\/create_success)?$/,
+  /^\/courses\/\d+\/rubrics(\/\d+)?$/,
+  /^\/courses\/\d+\/rubric_associations(\/\d+)?$/,
 ];
-const TOEGESTANE_INCLUDE = new Set(['total_students', 'items', 'course_image']);
+const TOEGESTANE_INCLUDE = new Set(['total_students', 'items', 'course_image', 'associations']);
 const VERBODEN_PARAM = /^(user_id|student_ids?|student_id|as_user_id|grading_period_id|enrollment_type|enrollment_state)$/;
 
 function controleerPrivacy(adres) {
@@ -178,6 +180,68 @@ async function zoekPagina(nr, titel_of_url) {
   return json;
 }
 
+// ------------------------------------------------------------------ modulevoorwaarden
+const VOORWAARDEN = { bekijken: 'must_view', bijdragen: 'must_contribute', inleveren: 'must_submit', minimumscore: 'min_score', afvinken: 'must_mark_done' };
+const VOORWAARDE_TEKST = { must_view: 'bekijken', must_contribute: 'bijdragen', must_submit: 'inleveren', min_score: 'minimumscore', must_mark_done: 'afvinken' };
+const VOORWAARDE_SCHEMA = {
+  voorwaarde: { type: 'string', enum: ['bekijken', 'bijdragen', 'inleveren', 'minimumscore', 'afvinken', 'geen'],
+    description: 'Wanneer is dit item af voor de student? bekijken (openen), bijdragen (reageren in een discussie of de pagina bewerken), inleveren (opdracht of toets), minimumscore (opdracht of toets, met "minimumscore"), afvinken (student klikt op Markeren als voltooid, alleen bij pagina\'s) of geen (voorwaarde weghalen).' },
+  minimumscore: { type: 'number', description: 'Bij voorwaarde minimumscore: het aantal punten dat de student minstens moet halen.' },
+};
+const MODULE_REGELS_SCHEMA = {
+  op_volgorde: { type: 'boolean', description: 'true: studenten moeten de items in deze module op volgorde afronden.' },
+  vereiste_modules: { type: 'array', items: { type: 'string' }, description: 'Modules (naam of id) die eerst af moeten zijn voordat deze module opengaat. Alleen modules die hoger in de lijst staan. Lege lijst: geen vereiste modules.' },
+  open_vanaf: { type: 'string', description: 'Datum en tijd waarop de module opengaat, bijvoorbeeld "2027-02-01 08:00". Lege tekst: geen datum.' },
+};
+
+function itemVoorwaarde(a) {
+  if (a.voorwaarde === undefined) return undefined;
+  if (a.voorwaarde === 'geen') return {};
+  const type = VOORWAARDEN[a.voorwaarde];
+  if (!type) throw new Fout(`Voorwaarde "${a.voorwaarde}" bestaat niet. Kies uit ${Object.keys(VOORWAARDEN).join(', ')} of geen.`);
+  if (type === 'min_score') {
+    if (!(a.minimumscore >= 0)) throw new Fout('Geef bij voorwaarde minimumscore ook "minimumscore": het aantal punten.');
+    return { type, min_score: a.minimumscore };
+  }
+  return { type };
+}
+
+async function moduleRegels(nr, a, eigenId) {
+  const uit = {};
+  if (a.op_volgorde !== undefined) uit.require_sequential_progress = a.op_volgorde;
+  if (a.open_vanaf !== undefined) uit.unlock_at = a.open_vanaf === '' ? null : deadlineUtc(a.open_vanaf, 'open_vanaf');
+  if (a.vereiste_modules !== undefined) {
+    if (!Array.isArray(a.vereiste_modules)) throw new Fout('vereiste_modules moet een lijst zijn.');
+    if (!a.vereiste_modules.length) uit.prerequisite_module_ids = [''];
+    else {
+      const modules = await alles(`/courses/${nr}/modules`);
+      const eigen = modules.find(m => String(m.id) === String(eigenId));
+      uit.prerequisite_module_ids = a.vereiste_modules.map(x => {
+        const m = modules.find(m => String(m.id) === String(x).trim()) || modules.find(m => gelijk(m.name, x));
+        if (!m) throw new Fout(`Module "${x}" niet gevonden. Gebruik canvas_cursus_inhoud.`);
+        if (eigenId && String(m.id) === String(eigenId)) throw new Fout('Een module kan niet van zichzelf afhangen.');
+        if (eigen && m.position >= eigen.position) throw new Fout(`Module "${m.name}" staat niet boven "${eigen.name}". Vereiste modules moeten hoger in de lijst staan.`);
+        return String(m.id);
+      });
+    }
+  }
+  return uit;
+}
+
+function moduleRegelsTekst(m, namen) {
+  const r = [];
+  if (m.require_sequential_progress) r.push('op volgorde');
+  if (m.unlock_at) r.push(`open vanaf ${new Date(m.unlock_at).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', dateStyle: 'medium', timeStyle: 'short' })}`);
+  if ((m.prerequisite_module_ids || []).length) r.push(`eerst af: ${m.prerequisite_module_ids.map(id => namen[id] || id).join(', ')}`);
+  return r.length ? ` {${r.join('; ')}}` : '';
+}
+
+function itemVoorwaardeTekst(it) {
+  const v = it.completion_requirement;
+  if (!v || !v.type) return '';
+  return ` {voorwaarde: ${VOORWAARDE_TEKST[v.type] || v.type}${v.type === 'min_score' ? ` ${v.min_score} punten` : ''}}`;
+}
+
 // ------------------------------------------------------------------ tools
 const VRAGEN_SCHEMA = {
           type: 'array', description: 'De vragen.',
@@ -236,9 +300,10 @@ const TOOLS = [
       const paginas = await alles(`/courses/${c.id}/pages?sort=title`);
       const r = [`Cursus ${c.id}: ${c.name} (${c.total_students} studenten)`, '', 'MODULES'];
       if (!modules.length) r.push('  (geen modules)');
+      const namen = Object.fromEntries(modules.map(m => [m.id, m.name]));
       for (const m of modules) {
-        r.push(`  [${m.id}] ${m.name}${m.published ? '' : ' (niet gepubliceerd)'}`);
-        for (const it of m.items || []) r.push(`      - [item ${it.id}] ${it.type}: ${it.title}${it.page_url ? ` (pagina: ${it.page_url})` : ''}${it.published === false ? ' (niet gepubliceerd)' : ''}`);
+        r.push(`  [${m.id}] ${m.name}${m.published ? '' : ' (niet gepubliceerd)'}${moduleRegelsTekst(m, namen)}`);
+        for (const it of m.items || []) r.push(`      - [item ${it.id}] ${it.type}: ${it.title}${it.page_url ? ` (pagina: ${it.page_url})` : ''}${it.published === false ? ' (niet gepubliceerd)' : ''}${itemVoorwaardeTekst(it)}`);
       }
       r.push('', 'PAGINA\'S');
       if (!paginas.length) r.push('  (geen pagina\'s)');
@@ -330,16 +395,18 @@ const TOOLS = [
         naam: { type: 'string', description: 'Naam van de module.' },
         positie: { type: 'integer', description: 'Optioneel: plek in de lijst, 1 is bovenaan.' },
         gepubliceerd: { type: 'boolean', description: 'Standaard false.' },
+        ...MODULE_REGELS_SCHEMA,
         bevestigd: { type: 'boolean', description: 'Alleen true na akkoord van de gebruiker.' },
       },
     },
     async run(a) {
       const c = await cursus(a.cursus);
+      const regels = await moduleRegels(c.id, a);
       const bestaand = (await alles(`/courses/${c.id}/modules`)).find(m => gelijk(m.name, a.naam));
       if (bestaand) return `Er is al een module "${bestaand.name}" (id ${bestaand.id}). Gebruik die, of kies een andere naam.`;
       const stop = await controleer(c, `- nieuwe module "${a.naam}" maken in "${c.name}"`, a.bevestigd);
       if (stop) return stop;
-      const module = { name: a.naam };
+      const module = { name: a.naam, ...regels };
       if (a.positie) module.position = a.positie;
       const { json: m } = await api('POST', `/courses/${c.id}/modules`, { module });
       if (a.gepubliceerd) await api('PUT', `/courses/${c.id}/modules/${m.id}`, { module: { published: true } });
@@ -358,12 +425,15 @@ const TOOLS = [
         titel: { type: 'string', description: 'Titel van het item. Bij pagina, opdracht, quiz en bestand: de titel of bestandsnaam van wat al in de cursus staat.' },
         url: { type: 'string', description: 'Alleen bij soort link: het https-adres.' },
         inspringen: { type: 'integer', minimum: 0, maximum: 3 },
+        ...VOORWAARDE_SCHEMA,
         bevestigd: { type: 'boolean', description: 'Alleen true na akkoord van de gebruiker.' },
       },
     },
     async run(a) {
       const c = await cursus(a.cursus);
       const item = { title: a.titel, indent: a.inspringen ?? (a.soort === 'kop' ? 0 : 1) };
+      const vw = itemVoorwaarde(a);
+      if (vw && vw.type) item.completion_requirement = vw;
       if (a.soort === 'pagina') {
         const p = await zoekPagina(c.id, a.titel);
         if (!p) return `Pagina "${a.titel}" niet gevonden. Maak hem eerst met canvas_pagina_opslaan.`;
@@ -391,7 +461,7 @@ const TOOLS = [
       if (stop) return stop;
       const { json: i } = await api('POST', `/courses/${c.id}/modules/${encodeURIComponent(a.module_id)}/items`, { module_item: item });
       if (['ExternalUrl', 'SubHeader'].includes(i.type)) await api('PUT', `/courses/${c.id}/modules/${encodeURIComponent(a.module_id)}/items/${i.id}`, { module_item: { published: true } });
-      return `Toegevoegd: ${i.type} "${i.title}" in module ${a.module_id}`;
+      return `Toegevoegd: ${i.type} "${i.title}" in module ${a.module_id}${itemVoorwaardeTekst(i)}`;
     },
   },
   {
@@ -656,7 +726,7 @@ const TOOLS = [
   },
   {
     name: 'canvas_opdracht_lezen',
-    description: 'Toont een opdracht: beschrijving en alle instellingen (punten, inlevervorm, deadline, beschikbaar van/tot, pogingen, toegestane bestandstypes, gepubliceerd).',
+    description: 'Toont een opdracht: beschrijving, alle instellingen (punten, inlevervorm, deadline, beschikbaar van/tot, pogingen, toegestane bestandstypes, gepubliceerd) en de rubric als die er is.',
     inputSchema: { type: 'object', required: ['cursus', 'opdracht'], properties: { cursus: { type: 'string' }, opdracht: { type: 'string', description: 'Naam of id van de opdracht.' } } },
     annotations: { readOnlyHint: true },
     async run(a) {
@@ -667,7 +737,7 @@ const TOOLS = [
         `Deadline: ${o.due_at || 'geen'}`, `Beschikbaar vanaf: ${o.unlock_at || '-'}`, `Beschikbaar tot: ${o.lock_at || '-'}`,
         `Pogingen: ${o.allowed_attempts === -1 || o.allowed_attempts == null ? 'onbeperkt' : o.allowed_attempts}`,
         `Toegestane bestandstypes: ${(o.allowed_extensions || []).join(', ') || 'alle'}`, `Gepubliceerd: ${o.published ? 'ja' : 'nee'}`,
-        `Link: ${o.html_url}`, '', 'Beschrijving (HTML):', o.description || ''].join('\n');
+        `Link: ${o.html_url}`, ...rubricTekst(o), '', 'Beschrijving (HTML):', o.description || ''].join('\n');
     },
   },
   {
@@ -841,21 +911,23 @@ const TOOLS = [
   },
   {
     name: 'canvas_module_wijzigen',
-    description: 'Wijzigt een module: naam, plek in de lijst, publiceren of verbergen, en of studenten de items op volgorde moeten doorlopen. In een cursus met studenten pas met "bevestigd": true.',
+    description: 'Wijzigt een module: naam, plek in de lijst, publiceren of verbergen, en de modulevoorwaarden: items op volgorde afronden, welke modules eerst af moeten zijn en vanaf wanneer de module opengaat. Voorwaarden per item (bekijken, inleveren, minimumscore) stel je in met canvas_module_item_wijzigen. In een cursus met studenten pas met "bevestigd": true.',
     inputSchema: { type: 'object', required: ['cursus', 'module_id'], properties: {
       cursus: { type: 'string' }, module_id: { type: 'string' }, naam: { type: 'string' }, positie: { type: 'integer' },
-      gepubliceerd: { type: 'boolean' }, op_volgorde: { type: 'boolean' }, bevestigd: { type: 'boolean' } } },
+      gepubliceerd: { type: 'boolean' }, ...MODULE_REGELS_SCHEMA, bevestigd: { type: 'boolean' } } },
     async run(a) {
       const c = await cursus(a.cursus);
+      const regels = await moduleRegels(c.id, a, a.module_id);
       const stop = await controleer(c, `- module ${a.module_id} wijzigen in "${c.name}"`, a.bevestigd);
       if (stop) return stop;
       const module = {};
       if (a.naam) module.name = a.naam;
       if (a.positie) module.position = a.positie;
       if (a.gepubliceerd !== undefined) module.published = a.gepubliceerd;
-      if (a.op_volgorde !== undefined) module.require_sequential_progress = a.op_volgorde;
+      Object.assign(module, regels);
       const { json: m } = await api('PUT', `/courses/${c.id}/modules/${encodeURIComponent(a.module_id)}`, { module });
-      return `Bijgewerkt: module "${m.name}" (plek ${m.position}, ${m.published ? 'gepubliceerd' : 'niet gepubliceerd'}).`;
+      const namen = Object.fromEntries((await alles(`/courses/${c.id}/modules`)).map(x => [x.id, x.name]));
+      return `Bijgewerkt: module "${m.name}" (plek ${m.position}, ${m.published ? 'gepubliceerd' : 'niet gepubliceerd'})${moduleRegelsTekst(m, namen)}.`;
     },
   },
   {
@@ -873,11 +945,11 @@ const TOOLS = [
   },
   {
     name: 'canvas_module_item_wijzigen',
-    description: 'Wijzigt een item in een module: titel, inspringen, plek, publiceren of verbergen, of verplaatsen naar een andere module. Het item_id staat bij canvas_cursus_inhoud. In een cursus met studenten pas met "bevestigd": true.',
+    description: 'Wijzigt een item in een module: titel, inspringen, plek, publiceren of verbergen, verplaatsen naar een andere module, of de voorwaarde waarmee het item af is (bekijken, bijdragen, inleveren, minimumscore, afvinken). Het item_id staat bij canvas_cursus_inhoud. In een cursus met studenten pas met "bevestigd": true.',
     inputSchema: { type: 'object', required: ['cursus', 'module_id', 'item_id'], properties: {
       cursus: { type: 'string' }, module_id: { type: 'string' }, item_id: { type: 'string' }, titel: { type: 'string' },
       inspringen: { type: 'integer', minimum: 0, maximum: 5 }, positie: { type: 'integer' }, gepubliceerd: { type: 'boolean' },
-      naar_module_id: { type: 'string', description: 'Verplaats het item naar deze module.' }, bevestigd: { type: 'boolean' } } },
+      naar_module_id: { type: 'string', description: 'Verplaats het item naar deze module.' }, ...VOORWAARDE_SCHEMA, bevestigd: { type: 'boolean' } } },
     async run(a) {
       const c = await cursus(a.cursus);
       const stop = await controleer(c, `- item ${a.item_id} in module ${a.module_id} wijzigen`, a.bevestigd);
@@ -888,8 +960,10 @@ const TOOLS = [
       if (a.positie) module_item.position = a.positie;
       if (a.gepubliceerd !== undefined) module_item.published = a.gepubliceerd;
       if (a.naar_module_id) module_item.module_id = a.naar_module_id;
+      const vw = itemVoorwaarde(a);
+      if (vw) module_item.completion_requirement = vw;
       const { json: i } = await api('PUT', `/courses/${c.id}/modules/${encodeURIComponent(a.module_id)}/items/${encodeURIComponent(a.item_id)}`, { module_item });
-      return `Bijgewerkt: ${i.type} "${i.title}" (module ${i.module_id}, plek ${i.position}, ${i.published ? 'gepubliceerd' : 'niet gepubliceerd'}).`;
+      return `Bijgewerkt: ${i.type} "${i.title}" (module ${i.module_id}, plek ${i.position}, ${i.published ? 'gepubliceerd' : 'niet gepubliceerd'})${itemVoorwaardeTekst(i) || (a.voorwaarde ? ' {geen voorwaarde}' : '')}.`;
     },
   },
   {
@@ -1007,6 +1081,86 @@ const TOOLS = [
     },
   },
   {
+    name: 'canvas_rubric_maken',
+    description: 'Maakt een rubric (beoordelingsmodel) en koppelt die aan een opdracht. Elk criterium heeft niveaus met punten, van hoog naar laag. Heeft de opdracht al een rubric, dan wordt die vervangen (pas met "bevestigd": true). Met "voor_beoordeling": true (standaard) telt de rubric mee voor het cijfer en worden de punten van de opdracht gelijk aan het totaal van de rubric. In een cursus met studenten pas met "bevestigd": true.',
+    inputSchema: {
+      type: 'object', required: ['cursus', 'opdracht', 'criteria'],
+      properties: {
+        cursus: { type: 'string', description: 'Cursusnummer of link.' },
+        opdracht: { type: 'string', description: 'Naam of id van de opdracht.' },
+        titel: { type: 'string', description: 'Naam van de rubric. Standaard "Rubric <opdracht>".' },
+        criteria: {
+          type: 'array', description: 'De criteria, in de volgorde waarin ze in de rubric staan.',
+          items: {
+            type: 'object', required: ['naam', 'niveaus'],
+            properties: {
+              naam: { type: 'string', description: 'Korte naam van het criterium.' },
+              omschrijving: { type: 'string', description: 'Optioneel: langere uitleg.' },
+              niveaus: {
+                type: 'array', description: 'Minstens 2 niveaus. Het hoogste aantal punten is het maximum van het criterium.',
+                items: { type: 'object', required: ['naam', 'punten'], properties: { naam: { type: 'string', description: 'Bijvoorbeeld Goed, Voldoende, Onvoldoende.' }, omschrijving: { type: 'string' }, punten: { type: 'number' } } },
+              },
+            },
+          },
+        },
+        voor_beoordeling: { type: 'boolean', description: 'Standaard true: de rubric bepaalt de punten. false: alleen als feedback.' },
+        totaal_verbergen: { type: 'boolean', description: 'true: studenten zien het totaal van de rubric niet.' },
+        bevestigd: { type: 'boolean', description: 'Alleen true na akkoord van de gebruiker.' },
+      },
+    },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const o = await zoekOpdracht(c.id, a.opdracht);
+      if (!o) return `Opdracht "${a.opdracht}" niet gevonden.`;
+      const criteria = zetCriteriaOm(a.criteria);
+      const totaal = criteria.reduce((t, k) => t + k.punten, 0);
+      const voorCijfer = a.voor_beoordeling !== false;
+      const titel = String(a.titel || `Rubric ${o.name}`).trim();
+      const oud = o.rubric_settings && o.rubric_settings.id ? o.rubric_settings : null;
+      const wat = `- rubric "${titel}" (${criteria.length} criteria, ${totaal} punten) koppelen aan opdracht "${o.name}"` +
+        (voorCijfer && o.points_possible !== totaal ? `\n- punten van de opdracht van ${o.points_possible ?? 0} naar ${totaal}` : '');
+      const stop = await controleer(c, wat, a.bevestigd, oud ? `opdracht "${o.name}" heeft al rubric "${oud.title}"; die wordt vervangen` : '');
+      if (stop) return stop;
+      const rubric = { title: titel, free_form_criterion_comments: false, criteria: {} };
+      if (a.totaal_verbergen) rubric.hide_score_total = true;
+      criteria.forEach((k, i) => {
+        rubric.criteria[i] = { description: k.naam, long_description: k.omschrijving, points: k.punten, criterion_use_range: false, ratings: {} };
+        k.niveaus.forEach((n, j) => { rubric.criteria[i].ratings[j] = { description: n.naam, long_description: n.omschrijving, points: n.punten }; });
+      });
+      const { json } = await api('POST', `/courses/${c.id}/rubrics`, { rubric, rubric_association: {
+        association_id: o.id, association_type: 'Assignment', use_for_grading: voorCijfer, purpose: 'grading',
+        hide_score_total: a.totaal_verbergen === true } });
+      const r = json && (json.rubric || json);
+      if (!r || !r.id) throw new Fout('Canvas bevestigde de rubric niet.');
+      if (voorCijfer && o.points_possible !== totaal) await api('PUT', `/courses/${c.id}/assignments/${o.id}`, { assignment: { points_possible: totaal } });
+      return `Rubric gemaakt: "${r.title}" (${criteria.length} criteria, ${totaal} punten) gekoppeld aan "${o.name}"` +
+        `${voorCijfer ? ', telt mee voor de beoordeling' : ', alleen als feedback'}.` +
+        (voorCijfer && o.points_possible !== totaal ? `\nPunten van de opdracht: ${o.points_possible ?? 0} → ${totaal}.` : '') +
+        `\n${o.html_url}`;
+    },
+  },
+  {
+    name: 'canvas_rubric_verwijderen',
+    description: 'Haalt de rubric van een opdracht weg en verwijdert die rubric. Wordt de rubric ook bij andere opdrachten gebruikt, dan wordt alleen de koppeling met deze opdracht weggehaald. Gebeurt alleen met "bevestigd": true, nadat de gebruiker uitdrukkelijk akkoord gaf.',
+    inputSchema: { type: 'object', required: ['cursus', 'opdracht'], properties: { cursus: { type: 'string' }, opdracht: { type: 'string', description: 'Naam of id van de opdracht.' }, bevestigd: { type: 'boolean' } } },
+    async run(a) {
+      const c = await cursus(a.cursus);
+      const o = await zoekOpdracht(c.id, a.opdracht);
+      if (!o) return `Opdracht "${a.opdracht}" niet gevonden.`;
+      if (!o.rubric_settings || !o.rubric_settings.id) return `Opdracht "${o.name}" heeft geen rubric.`;
+      const { json: r } = await api('GET', `/courses/${c.id}/rubrics/${o.rubric_settings.id}?include[]=associations`);
+      const koppelingen = (r.associations || []).filter(x => x.association_type === 'Assignment');
+      const eigen = koppelingen.find(x => String(x.association_id) === String(o.id));
+      const gedeeld = koppelingen.length > 1;
+      const stop = vraagOmVerwijderen(gedeeld ? `de koppeling van rubric "${r.title}" met opdracht "${o.name}" (de rubric blijft bij ${koppelingen.length - 1} andere opdracht(en))`
+        : `rubric "${r.title}" van opdracht "${o.name}", met eventuele beoordelingen die al met deze rubric zijn gedaan`, a.bevestigd);
+      if (stop) return stop;
+      if (gedeeld && eigen) await api('DELETE', `/courses/${c.id}/rubric_associations/${eigen.id}`);
+      else await api('DELETE', `/courses/${c.id}/rubrics/${r.id}`);
+      return gedeeld ? `Rubric "${r.title}" losgekoppeld van "${o.name}".` : `Verwijderd: rubric "${r.title}" van "${o.name}".`;
+    },
+  },
+  {
     name: 'canvas_cursusafbeelding_instellen',
     description: 'Stelt de cursusafbeelding in: de afbeelding op de cursuskaart in het dashboard. Geef een afbeelding op deze computer (pad, wordt geüpload naar Bestanden > Cursusafbeelding) of een bestaand bestand uit de cursus (bestand_id). Liggend formaat werkt het best, bijvoorbeeld 1200 x 675 pixels (Canvas toont de kaart in 262 x 146). Met "verwijderen": true haal je de afbeelding weg. In een cursus met studenten pas met "bevestigd": true.',
     inputSchema: {
@@ -1053,6 +1207,35 @@ const TOOLS = [
 ];
 
 // ------------------------------------------------------------------ hulpfuncties voor aanpassen en verwijderen
+function zetCriteriaOm(criteria) {
+  if (!Array.isArray(criteria) || !criteria.length) throw new Fout('Geef minstens één criterium met niveaus.');
+  const fouten = [];
+  const uit = criteria.map((k, i) => {
+    const w = `criterium ${i + 1}`;
+    const naam = String(k && k.naam || '').trim();
+    if (!naam) fouten.push(`${w}: naam ontbreekt`);
+    const niveaus = (Array.isArray(k && k.niveaus) ? k.niveaus : []).map(n => ({ naam: String(n && n.naam || '').trim(), omschrijving: String(n && n.omschrijving || '').trim(), punten: Number(n && n.punten) }));
+    if (niveaus.length < 2) fouten.push(`${w} ("${naam}"): minstens 2 niveaus nodig`);
+    if (niveaus.some(n => !n.naam)) fouten.push(`${w} ("${naam}"): elk niveau heeft een naam nodig`);
+    if (niveaus.some(n => !Number.isFinite(n.punten) || n.punten < 0)) fouten.push(`${w} ("${naam}"): punten moeten 0 of hoger zijn`);
+    niveaus.sort((x, y) => y.punten - x.punten);
+    return { naam, omschrijving: String(k && k.omschrijving || '').trim(), niveaus, punten: niveaus.length ? niveaus[0].punten : 0 };
+  });
+  if (fouten.length) throw new Fout(`Rubric niet gemaakt:\n- ${fouten.join('\n- ')}`);
+  return uit;
+}
+
+function rubricTekst(o) {
+  if (!Array.isArray(o.rubric) || !o.rubric.length) return ['Rubric: geen'];
+  const st = o.rubric_settings || {};
+  const r = ['', `Rubric: ${st.title || ''} (${st.points_possible ?? ''} punten${o.use_rubric_for_grading ? ', telt mee voor de beoordeling' : ''})`];
+  for (const k of o.rubric) {
+    r.push(`  - ${k.description} (${k.points} punten)${k.long_description ? `: ${k.long_description}` : ''}`);
+    for (const n of k.ratings || []) r.push(`      ${n.points}: ${n.description}${n.long_description ? ` - ${n.long_description}` : ''}`);
+  }
+  return r;
+}
+
 function vraagOmVerwijderen(wat, bevestigd) {
   if (bevestigd) return null;
   return `NIET UITGEVOERD: dit verwijdert ${wat}.\n\nVraag de gebruiker uitdrukkelijk of dit weg mag. Herstellen kan soms nog via Canvas ` +
@@ -1572,6 +1755,8 @@ async function verwerk(v) {
           'TOETSEN worden New Quizzes. Vraagtypes: meerkeuze, juist/onjuist, meerdere antwoorden, invullen, open, indelen (items naar categorieën slepen), koppelen (paren maken) en sorteren (op volgorde zetten). Wil je dat studenten meteen kunnen oefenen, maak dan een oefentoets met meerdere pogingen. Hotspotvragen kunnen niet; zet die als uitklapvraag op een pagina.',
           'TEMPLATE. Vul je een pagina van de cursustemplate in (zoals Leeruitkomsten of Planning), lees die dan eerst met canvas_pagina_lezen en vervang alleen de voorbeeldtekst; laat menu en opmaak staan.',
           'AANPASSEN. Bestaande pagina\'s, opdrachten, toetsen (instellingen en losse vragen), modules, module-items, bestanden, discussies en de syllabus kun je wijzigen. ' +
+          'MODULEVOORWAARDEN stel je in met canvas_module_wijzigen (op volgorde, vereiste modules, open vanaf) en per item met canvas_module_item_wijzigen (bekijken, bijdragen, inleveren, minimumscore, afvinken). ' +
+          'RUBRICS maak je met canvas_rubric_maken bij een opdracht: per criterium niveaus met punten. Verzin geen beoordelingscriteria; gebruik wat de docent of het lesmateriaal geeft en laat het voorstel eerst zien. ' +
           'Lees eerst wat er staat (canvas_cursus_inhoud, canvas_pagina_lezen, canvas_opdracht_lezen, canvas_toets_lezen, canvas_bestanden) en verander alleen wat de gebruiker vraagt.',
           'VERWIJDEREN gebeurt alleen na uitdrukkelijk akkoord: noem precies wat er weggaat en wacht op een duidelijk ja, ook in een cursus zonder studenten.',
           'PRIVACY. Deze koppeling kan geen studentgegevens, inleveringen, cijfers, berichten of discussiebijdragen lezen; dat blokkeert de server zelf. Vraagt de gebruiker daarom, leg dat uit. ' +
