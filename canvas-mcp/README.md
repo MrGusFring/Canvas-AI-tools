@@ -61,35 +61,49 @@ Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster. 
 
 ### 3. Installeer de koppeling
 
-**Windows** (Claude-app, Claude Code en Codex in één keer)
-1. Download [de koppeling als zip](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
-2. Pak de zip uit: rechtsklik > *Alles uitpakken*. Start niets vanuit de zip zelf.
-3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**. Krijg je een blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
-4. Druk op Enter bij het Canvas-adres en plak je token.
-5. Je krijgt een overzicht, bijvoorbeeld:
-   ```
-   Verbinding met Canvas   GELUKT
-   Claude-app              toegevoegd (1 instellingenbestand)
-   Claude Code             niet gevonden, overgeslagen
-   Codex                   toegevoegd
-   ```
-6. Sluit de Claude-app of Codex **helemaal** af, ook via het pictogram bij de klok rechtsonder, en start opnieuw.
+Kies hieronder waar je de koppeling wilt gebruiken. Je token plak je altijd in het installatievenster, **nooit in de chat**.
 
-Het script zoekt zelf welke programma's er op je computer staan en zet de koppeling in elk ervan. Het werkt ook met de Claude-app uit de Microsoft Store. Wat al in de instellingen stond, blijft staan; van elk bestand wordt eerst een reservekopie gemaakt. Het token wordt versleuteld opgeslagen met Windows zelf: alleen jouw Windows-account kan het lezen.
+**A. Claude Code (de Code-tab in de Claude-app), Windows en Mac**
+Open de Code-tab en plak:
 
-**Mac**
-- **Claude-app:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token in het veld dat de app toont.
-- **Claude Code of Codex:** download de zip (zie hierboven), pak hem uit en voer in Terminal uit: `zsh canvas-mcp/installeren-mac.sh`. Het token komt in de sleutelhanger van je Mac.
+> Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
 
-**Of laat je AI-assistent het doen** (Claude Code, de Code-tab of Codex, op Windows en Mac). Plak dit in de chat:
+Claude vraagt een paar keer of het iets mag doen; klik op *Toestaan*. Dit werkt ook op een Summa-laptop.
 
-> Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools
+**B. De gewone chat in de Claude-app**
+- **Windows:** gebruik de stappen van route C hieronder. Installeren.cmd zet de koppeling ook in de Claude-app.
+- **Mac:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token.
 
-De assistent downloadt de koppeling en opent het installatievenster. Daar plak je zelf je token.
+**C. De Codex-app (ChatGPT) op een Summa-laptop**
+Op een werklaptop mag Codex zelf niets downloaden. Installeer het daarom zo:
+1. Download [de koppeling](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
+2. Rechtsklik op het gedownloade bestand en kies *Alles uitpakken*.
+3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**.
+   Blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
+4. Druk op Enter en plak je token. Je ziet sterretjes; dat is normaal.
+5. Lees het overzicht aan het eind: groen is goed, rood vertelt wat je moet doen.
 
-Git en Node.js heb je daar op Windows niet voor nodig. Codex mag op Windows standaard niet op internet. Het vraagt daarom of het het installatiecommando buiten zijn beveiligde omgeving mag uitvoeren. Klik op **Toestaan**: het downloadt alleen de koppeling en opent het installatievenster.
+Je hoeft verder niets te installeren: het script regelt de rest zelf, ook zonder beheerdersrechten.
 
-Lukt het toch niet, bijvoorbeeld omdat de beveiliging van een werklaptop het blokkeert? Download de zip dan zelf in de browser en dubbelklik op Installeren.cmd. Daar heb je geen Git, Node.js of beheerdersrechten voor nodig.
+**D. De Codex-app (ChatGPT) op je eigen computer**
+Plak in Codex:
+
+> Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
+
+Vraagt Codex of het iets buiten zijn beveiligde omgeving mag uitvoeren? Klik op *Toestaan*. Lukt het niet, gebruik dan de stappen van route C.
+
+Installeren.cmd laat aan het eind een overzicht zien, bijvoorbeeld:
+```
+Verbinding met Canvas   GELUKT
+Claude-app              toegevoegd (1 instellingenbestand)
+Claude Code             niet gevonden, overgeslagen
+Codex                   toegevoegd
+```
+Het script zoekt zelf welke programma's er op je computer staan en zet de koppeling in elk ervan, ook in de Claude-app uit de Microsoft Store. Wat al in de instellingen stond, blijft staan; van elk bestand wordt eerst een reservekopie gemaakt. Het token wordt versleuteld opgeslagen met Windows zelf: alleen jouw Windows-account kan het lezen. Op een Mac komt het in de sleutelhanger.
+
+Op een Mac kun je Claude Code en Codex ook zelf instellen: download de zip, pak hem uit en voer in Terminal uit: `zsh canvas-mcp/installeren-mac.sh`.
+
+Sluit daarna Claude of Codex **helemaal** af, ook via het pictogram bij de klok rechtsonder, en start opnieuw.
 
 In de browser (claude.ai of chatgpt.com) werkt de koppeling niet.
 
