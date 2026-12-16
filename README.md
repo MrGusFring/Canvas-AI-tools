@@ -50,32 +50,33 @@ Gebruik altijd de **desktop-app** van Claude of ChatGPT Codex, niet de browser. 
 - [Claude-app](https://claude.com/download) (met Claude Code erin)
 - [ChatGPT Codex-app](https://openai.com/codex/)
 
-**Stap 1. Maak een token aan**
+**Stap 1. Installeer Node.js**
+
+De koppeling draait op **Node.js**, een gratis programma. Download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die met de standaardinstellingen. Dit hoeft maar één keer.
+
+**Stap 2. Maak een token aan**
 
 Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas. Maak het aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken* en kopieer het.
 (Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
 
-**Stap 2. Installeer de koppeling (MCP-server)**
+**Stap 3. Installeer de koppeling**
 
-Open de desktop-app en kies een van deze twee manieren:
-
-- **Claude Code of ChatGPT Codex:** plak dit in de chat:
+- **Windows:** download [de zip](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip), pak hem uit, open de map `canvas-mcp` en dubbelklik op **Installeren.cmd**. Dit zet de koppeling in één keer in de Claude-app, Claude Code en Codex.
+- **Mac, gewone chat in de Claude-app:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop.
+- **Claude Code of ChatGPT Codex (Windows en Mac):** je kunt ook dit in de chat plakken:
 
   > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
 
-- **Gewone chat in de Claude-app:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop.
-
-**Stap 3. Vul je token in**
-
-Er verschijnt een venster dat om je token vraagt. Plak het daar.
-Plak je token **nooit in de chat**.
+Er verschijnt een venster dat om je token vraagt. Plak het daar, **nooit in de chat**.
 Werk je niet bij Summa? Vul in hetzelfde venster ook het adres van jouw Canvas in.
 
 **Stap 4. Test het**
 
-Start een nieuwe chat en vraag: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
+Sluit Claude of Codex helemaal af en start opnieuw. Vraag in een nieuwe chat: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
 
-Een nieuwe versie installeren? Doe stap 2 opnieuw.
+Werkt het niet op Windows? Dubbelklik op **Controleren.cmd** in dezelfde map en stuur het bestand `canvas-controle.txt` van je bureaublad naar wie je helpt. Je token staat er niet in. Meer hulp: [canvas-mcp](canvas-mcp/README.md#werkt-het-niet).
+
+Een nieuwe versie installeren? Doe stap 3 opnieuw.
 
 ## Gebruiken
 
@@ -97,9 +98,13 @@ Meer uitleg: [canvas-mcp](canvas-mcp/README.md).
 
 ## Voor de AI die dit installeert
 
-Volg [canvas-mcp/README.md](canvas-mcp/README.md). Laat de gebruiker het token altijd zelf invullen: start het installatiescript in een apart terminalvenster, nooit in de chat.
+Laat de gebruiker het token altijd zelf invullen in het installatievenster. Vraag het nooit in de chat en lees het nooit uit.
 
-- **Mac:** `git clone https://github.com/MrGusFring/Canvas-AI-tools.git ~/Canvas-AI-tools` en daarna `osascript -e 'tell application "Terminal" to do script "zsh ~/Canvas-AI-tools/canvas-mcp/installeren-mac.sh"'`
-- **Windows:** download de repo (git clone of de zip van GitHub) en start `Start-Process powershell -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File','<map>\canvas-mcp\installeren-windows.ps1'`
+1. **Controleer Node.js** (`node -v`, versie 18 of hoger). Ontbreekt het, vraag de gebruiker dan de LTS-versie te installeren via https://nodejs.org/nl/download en daarna verder te gaan.
+2. **Download de repo** naar de thuismap: `git clone https://github.com/MrGusFring/Canvas-AI-tools.git` of, zonder git, de zip https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip uitpakken. Staat de map er al, werk hem dan bij.
+3. **Open het installatiescript in een eigen venster**, zodat de gebruiker daar het token plakt:
+   - **Windows:** `Start-Process -FilePath '<map>\canvas-mcp\Installeren.cmd'`. Het script zet de koppeling in de Claude-app, Claude Code en Codex, en vraagt eerst of de Claude-app afgesloten mag worden. Draai je zelf in de Claude-app, zeg de gebruiker dan dat deze chat daarbij stopt en dat dat de bedoeling is.
+   - **Mac:** `osascript -e 'tell application "Terminal" to do script "zsh <map>/canvas-mcp/installeren-mac.sh"'`
+4. **Vraag de gebruiker het overzicht** aan het eind van het venster te lezen en daarna Claude of Codex helemaal af te sluiten en opnieuw te starten.
 
-Het script zet de koppeling in Claude Code en in Codex, als die op de computer staan. Vraag de gebruiker daarna een nieuwe sessie te starten.
+Kun je geen commando's uitvoeren (bijvoorbeeld een sandboxfout zoals `CreateProcessWithLogonW` of `1920` op Windows), probeer dan niet om de sandbox heen te werken. Vraag de gebruiker de zip zelf te downloaden, uit te pakken en op **Installeren.cmd** te dubbelklikken. Gaat er daarna iets mis, laat de gebruiker dan **Controleren.cmd** draaien en lees `canvas-controle.txt` van het bureaublad.
