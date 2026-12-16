@@ -64,7 +64,7 @@ Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster. 
 **Windows** (Claude-app, Claude Code en Codex in één keer)
 1. Download [de koppeling als zip](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
 2. Pak de zip uit: rechtsklik > *Alles uitpakken*. Start niets vanuit de zip zelf.
-3. Open de map `canvas-mcp` en dubbelklik op **Installeren.cmd**. Krijg je een blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
+3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**. Krijg je een blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
 4. Druk op Enter bij het Canvas-adres en plak je token.
 5. Je krijgt een overzicht, bijvoorbeeld:
    ```

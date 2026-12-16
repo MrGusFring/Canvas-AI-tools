@@ -45,42 +45,42 @@ Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, m
 
 ## Installeren
 
-Gebruik altijd de **desktop-app** van Claude of ChatGPT Codex, niet de browser. Heb je die nog niet? Download hem hier:
+Je hebt de **Claude-app** nodig op je computer ([downloaden](https://claude.com/download)). In de browser werkt het niet.
 
-- [Claude-app](https://claude.com/download) (met Claude Code erin)
-- [ChatGPT Codex-app](https://openai.com/codex/)
+**Stap 1. Vraag een token aan**
 
-**Stap 1. Node.js**
+Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas.
+Werk je bij Summa? Vraag het aan via **Topdesk**. Anders maak je het zelf aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken*.
 
-De koppeling draait op **Node.js**, een gratis programma.
-- **Windows:** niets doen. Ontbreekt Node.js, dan zet Installeren.cmd zelf een losse versie klaar, zonder beheerdersrechten. Dat werkt dus ook op een werklaptop.
-- **Mac:** download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die. Dit hoeft maar één keer.
+**Stap 2. Installeer de koppeling**
 
-**Stap 2. Maak een token aan**
+**Windows**
+1. Download [de koppeling](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
+2. Rechtsklik op het gedownloade bestand en kies *Alles uitpakken*.
+3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**.
+   Blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
+4. Druk op Enter en plak je token. Je ziet sterretjes; dat is normaal.
 
-Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas. Maak het aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken* en kopieer het.
-(Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
+Meer hoef je niet te installeren: het script regelt de rest zelf, ook op een werklaptop zonder beheerdersrechten.
 
-**Stap 3. Installeer de koppeling**
+**Mac**
+Download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token.
 
-- **Windows:** download [de zip](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip), pak hem uit, open de map `canvas-mcp` en dubbelklik op **Installeren.cmd**. Dit zet de koppeling in één keer in de Claude-app, Claude Code en Codex.
-- **Mac, gewone chat in de Claude-app:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb) en dubbelklik erop.
-- **Claude Code of ChatGPT Codex (Windows en Mac):** je kunt ook dit in de chat plakken:
+**Liever laten doen?** Open in de Claude-app de **Code**-tab en plak:
 
-  > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
+> Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
 
-  Codex vraagt dan of het iets mag downloaden en uitvoeren buiten zijn beveiligde omgeving. Klik op **Toestaan**: het downloadt alleen de koppeling en opent het installatievenster. Lukt het toch niet, gebruik dan de zip en Installeren.cmd.
+Claude vraagt een paar keer of het iets mag doen; klik op *Toestaan*. Plak je token in het venster dat opent, **nooit in de chat**.
 
-Er verschijnt een venster dat om je token vraagt. Plak het daar, **nooit in de chat**.
-Werk je niet bij Summa? Vul in hetzelfde venster ook het adres van jouw Canvas in.
+**Stap 3. Test het**
 
-**Stap 4. Test het**
+Sluit Claude helemaal af, ook via het pictogram bij de klok rechtsonder (Windows) of met Cmd+Q (Mac), en start opnieuw. Vraag in een nieuwe chat: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
 
-Sluit Claude of Codex helemaal af en start opnieuw. Vraag in een nieuwe chat: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
+**Werkt het niet?** Dubbelklik op Windows op **Controleren.cmd** in dezelfde map. Stuur het bestand `canvas-controle.txt` van je bureaublad naar wie je helpt; je token staat er niet in. Meer hulp: [canvas-mcp](canvas-mcp/README.md#werkt-het-niet).
 
-Werkt het niet op Windows? Dubbelklik op **Controleren.cmd** in dezelfde map en stuur het bestand `canvas-controle.txt` van je bureaublad naar wie je helpt. Je token staat er niet in. Meer hulp: [canvas-mcp](canvas-mcp/README.md#werkt-het-niet).
+**Nieuwe versie?** Doe stap 2 opnieuw. Druk twee keer op Enter om je token te houden.
 
-Een nieuwe versie installeren? Doe stap 3 opnieuw.
+**Gebruik je ChatGPT Codex?** Installeren.cmd zet de koppeling ook in Codex. Laten installeren via Codex kan ook, maar op een werklaptop blokkeert Codex dat vaak. Gebruik dan Installeren.cmd. Werk je niet bij Summa, vul dan bij het installeren het adres van jouw Canvas in.
 
 ## Gebruiken
 
@@ -122,4 +122,4 @@ git clone https://github.com/MrGusFring/Canvas-AI-tools.git ~/Canvas-AI-tools 2>
 
 Daarna: vraag de gebruiker het overzicht aan het eind van het venster te lezen en Claude of Codex helemaal af te sluiten en opnieuw te starten.
 
-Lukt het ook met goedkeuring niet (bijvoorbeeld een sandboxfout zoals `CreateProcessWithLogonW` of `1920`, of het netwerk van de school blokkeert GitHub), vraag de gebruiker dan de zip zelf in de browser te downloaden (https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip), uit te pakken en op **canvas-mcp\Installeren.cmd** te dubbelklikken. Gaat er daarna iets mis, laat de gebruiker dan **Controleren.cmd** draaien en lees `canvas-controle.txt` van het bureaublad.
+Lukt het ook met goedkeuring niet (bijvoorbeeld een sandboxfout zoals `CreateProcessWithLogonW` of `1920`, of het netwerk van de school blokkeert GitHub), vraag de gebruiker dan de zip zelf in de browser te downloaden (https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip), uit te pakken en in de map `Canvas-AI-tools-main` op **Installeren.cmd** te dubbelklikken. Gaat er daarna iets mis, laat de gebruiker dan **Controleren.cmd** draaien en lees `canvas-controle.txt` van het bureaublad.
