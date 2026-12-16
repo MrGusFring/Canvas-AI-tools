@@ -47,53 +47,96 @@ Je kunt ook laten zien wat er al in een cursus staat. **Verwijderen** kan ook, m
 
 Je hebt de **Claude-app** ([downloaden](https://claude.com/download)) of de **Codex-app** van ChatGPT ([downloaden](https://openai.com/codex/)) nodig op je computer. In de browser werkt het niet.
 
-**Stap 1. Vraag een token aan**
+Het zijn drie stappen:
+
+| Stap | Wat doe je? |
+|:---:|---|
+| **1** | **Vraag een token aan**: je persoonlijke sleutel voor Canvas |
+| **2** | **Installeer de koppeling**: kies de route die bij jou past |
+| **3** | **Test het**: vraag naar je cursussen |
+
+---
+
+### Stap 1 · Vraag een token aan
 
 Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas.
-Werk je bij Summa? Vraag het aan via **Topdesk**. Anders maak je het zelf aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken*.
 
-**Stap 2. Installeer de koppeling**
+- **Bij Summa:** vraag het aan via **Topdesk**.
+- **Andere school:** maak het zelf aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken*.
 
-Kies hieronder waar je de koppeling wilt gebruiken. Je token plak je altijd in het installatievenster, **nooit in de chat**.
+> [!CAUTION]
+> Plak je token **nooit in de chat**. Het hoort alleen in het installatievenster.
 
-**A. Claude Code (de Code-tab in de Claude-app), Windows en Mac**
-Open de Code-tab en plak:
+---
 
+### Stap 2 · Installeer de koppeling
+
+Kies de route die past bij het programma en de computer die je gebruikt:
+
+| Je werkt in… | Op… | Route |
+|---|---|:---:|
+| Claude Code (de Code-tab in de Claude-app) | Windows of Mac, ook een Summa-laptop | **A** |
+| De gewone chat in de Claude-app | Windows of Mac | **B** |
+| De Codex-app (ChatGPT) | een Summa-laptop | **C** |
+| De Codex-app (ChatGPT) | je eigen computer | **D** |
+
+> [!TIP]
+> **Route A: Claude Code**
+>
+> Open de Code-tab in de Claude-app en plak:
+>
+> ```text
 > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
+> ```
+>
+> Claude vraagt een paar keer of het iets mag doen: klik op **Toestaan**. Er opent een venster waarin je je token plakt.
 
-Claude vraagt een paar keer of het iets mag doen; klik op *Toestaan*. Dit werkt ook op een Summa-laptop.
+> [!TIP]
+> **Route B: de gewone chat in de Claude-app**
+>
+> - **Windows:** volg de stappen van route C hieronder. Installeren.cmd zet de koppeling ook in de Claude-app.
+> - **Mac:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op **Installeren** en plak je token.
 
-**B. De gewone chat in de Claude-app**
-- **Windows:** gebruik de stappen van route C hieronder. Installeren.cmd zet de koppeling ook in de Claude-app.
-- **Mac:** download [canvas-mcp.mcpb](https://github.com/MrGusFring/Canvas-AI-tools/raw/main/canvas-mcp/canvas-mcp.mcpb), dubbelklik erop, klik op *Installeren* en plak je token.
+> [!TIP]
+> **Route C: de Codex-app op een Summa-laptop**
+>
+> Op een werklaptop mag Codex zelf niets downloaden. Installeer het daarom zo:
+>
+> 1. Download [de koppeling](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
+> 2. Rechtsklik op het gedownloade bestand en kies **Alles uitpakken**.
+> 3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**.
+>    Blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
+> 4. Druk op Enter en plak je token. Je ziet sterretjes; dat is normaal.
+> 5. Lees het overzicht aan het eind: groen is goed, rood vertelt wat je moet doen.
+>
+> Verder hoef je niets te installeren, ook geen Node.js: het script regelt dat zelf, zonder beheerdersrechten.
 
-**C. De Codex-app (ChatGPT) op een Summa-laptop**
-Op een werklaptop mag Codex zelf niets downloaden. Installeer het daarom zo:
-1. Download [de koppeling](https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip).
-2. Rechtsklik op het gedownloade bestand en kies *Alles uitpakken*.
-3. Open de map **Canvas-AI-tools-main** (soms zit die in een map met dezelfde naam) en dubbelklik op **Installeren.cmd**.
-   Blauwe waarschuwing van Windows? Klik op *Meer info* > *Toch uitvoeren*.
-4. Druk op Enter en plak je token. Je ziet sterretjes; dat is normaal.
-5. Lees het overzicht aan het eind: groen is goed, rood vertelt wat je moet doen.
-
-Je hoeft verder niets te installeren: het script regelt de rest zelf, ook zonder beheerdersrechten.
-
-**D. De Codex-app (ChatGPT) op je eigen computer**
-Plak in Codex:
-
+> [!TIP]
+> **Route D: de Codex-app op je eigen computer**
+>
+> Plak in Codex:
+>
+> ```text
 > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
-
-Vraagt Codex of het iets buiten zijn beveiligde omgeving mag uitvoeren? Klik op *Toestaan*. Lukt het niet, gebruik dan de stappen van route C.
-
-**Stap 3. Test het**
-
-Sluit Claude of Codex helemaal af, ook via het pictogram bij de klok rechtsonder (Windows) of met Cmd+Q (Mac), en start opnieuw. Vraag in een nieuwe chat: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
-
-**Werkt het niet?** Dubbelklik op Windows op **Controleren.cmd** in dezelfde map. Stuur het bestand `canvas-controle.txt` van je bureaublad naar wie je helpt; je token staat er niet in. Meer hulp: [canvas-mcp](canvas-mcp/README.md#werkt-het-niet).
-
-**Nieuwe versie?** Doe stap 2 opnieuw. Druk twee keer op Enter om je token te houden.
+> ```
+>
+> Vraagt Codex of het iets buiten zijn beveiligde omgeving mag uitvoeren? Klik op **Toestaan**. Lukt het niet, gebruik dan route C.
 
 Werk je niet bij Summa? Vul bij het installeren dan het adres van jouw Canvas in.
+
+---
+
+### Stap 3 · Test het
+
+> [!IMPORTANT]
+> Sluit Claude of Codex **helemaal** af, ook via het pictogram bij de klok rechtsonder (Windows) of met Cmd+Q (Mac), en start opnieuw.
+
+Vraag in een nieuwe chat: *"Welke Canvas-cursussen heb ik?"* Krijg je een lijst met je cursussen? Dan werkt het.
+
+> [!NOTE]
+> **Werkt het niet?** Dubbelklik op Windows op **Controleren.cmd** in dezelfde map. Stuur het bestand `canvas-controle.txt` van je bureaublad naar wie je helpt; je token staat er niet in. Meer hulp: [canvas-mcp](canvas-mcp/README.md#werkt-het-niet).
+>
+> **Nieuwe versie?** Doe stap 2 opnieuw. Druk twee keer op Enter om je token te houden.
 
 ## Gebruiken
 
