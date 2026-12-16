@@ -38,6 +38,7 @@ Kop 'Node.js'
 $n = Get-Command node -ErrorAction SilentlyContinue
 $nodePad = if ($n) { $n.Source } else { $null }
 if (-not $nodePad -and (Test-Path "$env:ProgramFiles\nodejs\node.exe")) { $nodePad = "$env:ProgramFiles\nodejs\node.exe"; Regel 'Niet op het pad, wel in Program Files.' }
+if (-not $nodePad -and (Test-Path (Join-Path $Doel 'node\node.exe'))) { $nodePad = Join-Path $Doel 'node\node.exe'; Regel 'Losse Node.js in de map van de koppeling.' }
 if ($nodePad) { Regel ("Gevonden: $nodePad, versie " + ((& $nodePad -v) 2>$null)) } else { Regel 'NIET GEVONDEN. Installeer Node.js (LTS) via https://nodejs.org' }
 
 Kop 'Koppeling en token'

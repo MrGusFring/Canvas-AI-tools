@@ -49,8 +49,10 @@ Het werkt in **Claude** (de Claude-app en Claude Code) en in **ChatGPT Codex**. 
 
 ## Installeren
 
-### 1. Installeer Node.js
-De koppeling draait op **Node.js**, een gratis programma. Download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die met de standaardinstellingen. Dit hoeft maar één keer. Vergeet je het, dan zegt het installatiescript het en opent het de downloadpagina.
+### 1. Node.js
+De koppeling draait op **Node.js**, een gratis programma.
+- **Windows:** je hoeft niets te doen. Staat Node.js niet op je computer, dan zet Installeren.cmd zelf een losse versie in de map van de koppeling. Daar zijn geen beheerdersrechten voor nodig, dus het werkt ook op een werklaptop.
+- **Mac:** download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die met de standaardinstellingen. Dit hoeft maar één keer.
 
 ### 2. Maak een token aan
 Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jouw Canvas. Maak het aan in Canvas via *Account > Instellingen > + Nieuw toegangstoken* en kopieer het. (Werk je bij Summa? Vraag dan een token aan via **Topdesk**.)
@@ -83,7 +85,11 @@ Het script zoekt zelf welke programma's er op je computer staan en zet de koppel
 
 > Installeer de Canvas-MCP-server uit https://github.com/MrGusFring/Canvas-AI-tools
 
-De assistent downloadt de koppeling en opent het installatievenster. Daar plak je zelf je token. Lukt het de assistent niet om iets uit te voeren, gebruik dan Installeren.cmd (Windows) of het script (Mac).
+De assistent downloadt de koppeling en opent het installatievenster. Daar plak je zelf je token.
+
+Git en Node.js heb je daar op Windows niet voor nodig. Codex mag op Windows standaard niet op internet. Het vraagt daarom of het het installatiecommando buiten zijn beveiligde omgeving mag uitvoeren. Klik op **Toestaan**: het downloadt alleen de koppeling en opent het installatievenster.
+
+Lukt het toch niet, bijvoorbeeld omdat de beveiliging van een werklaptop het blokkeert? Download de zip dan zelf in de browser en dubbelklik op Installeren.cmd. Daar heb je geen Git, Node.js of beheerdersrechten voor nodig.
 
 In de browser (claude.ai of chatgpt.com) werkt de koppeling niet.
 
@@ -93,7 +99,8 @@ Het Canvas-adres staat standaard op `https://summacollege.instructure.com`. Op e
 **Windows:** dubbelklik in dezelfde map op **Controleren.cmd**. Dat zet een bestand `canvas-controle.txt` op je bureaublad met alles wat nodig is om het probleem te vinden: welke Claude-versie je hebt, waar de instellingen staan, of de koppeling erin staat en wat het logboek zegt. Je token staat er niet in. Stuur dat bestand naar wie je helpt.
 
 Veelvoorkomende oorzaken:
-- **Node.js ontbreekt** of is net geïnstalleerd: start Installeren.cmd opnieuw.
+- **Node.js downloaden lukt niet** (netwerk van school): het script opent de downloadpagina. Download daar het zip-bestand (*Standalone binary*), laat het in Downloads staan en start Installeren.cmd opnieuw.
+- **Windows laat Node.js niet starten:** de beveiliging van de laptop blokkeert programma's buiten Program Files. Vraag ICT om Node.js (LTS) te installeren.
 - **Canvas weigert het token (401):** het token is verlopen of niet goed geplakt. Start Installeren.cmd opnieuw en typ `n` voor een nieuw token.
 - **De Claude-app ziet de koppeling niet:** Claude was niet helemaal afgesloten. Sluit hem ook via het pictogram bij de klok af en start opnieuw.
 

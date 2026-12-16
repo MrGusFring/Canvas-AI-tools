@@ -40,27 +40,95 @@ if (-not (Test-Path -LiteralPath (Join-Path $Bron 'server\index.js'))) {
     "Heb je de zip uitgepakt? Rechtsklik op de zip > Alles uitpakken, en start Installeren.cmd vanuit de uitgepakte map.")
 }
 
-# Node.js: eerst op het pad, anders op de standaardplekken (net geinstalleerd en het pad nog niet bijgewerkt).
-$nodePad = $null
+# Node.js: eerst op het pad, dan op de standaardplekken (net geinstalleerd en het pad nog niet bijgewerkt),
+# dan de losse Node.js die dit script eerder in de map van de koppeling heeft gezet.
+function NodeVersie($pad) {
+  try { $v = (& $pad -v) 2>$null } catch { return $null }
+  if ($v -match '^v(\d+)\.') { return @{ tekst = $v; hoofd = [int]$Matches[1] } }
+  return $null
+}
+$NodeMap = Join-Path $Doel 'node'
+$kandidaten = @()
 $n = Get-Command node -ErrorAction SilentlyContinue
-if ($n) { $nodePad = $n.Source }
+if ($n) { $kandidaten += $n.Source }
+$kandidaten += @("$env:ProgramFiles\nodejs\node.exe", "${env:ProgramFiles(x86)}\nodejs\node.exe",
+  "$env:LOCALAPPDATA\Programs\nodejs\node.exe", (Join-Path $NodeMap 'node.exe'))
+$nodePad = $null; $nodeVersie = $null
+foreach ($p in $kandidaten) {
+  if (-not $p -or -not (Test-Path -LiteralPath $p)) { continue }
+  $v = NodeVersie $p
+  if ($v -and $v.hoofd -ge 18) { $nodePad = $p; $nodeVersie = $v.tekst; break }
+}
+
+# Geen (bruikbare) Node.js? Dan zetten we de losse versie van nodejs.org in de map van de koppeling.
+# Daar zijn geen beheerdersrechten voor nodig, en er wordt niets op de computer geinstalleerd.
 if (-not $nodePad) {
-  foreach ($p in @("$env:ProgramFiles\nodejs\node.exe", "${env:ProgramFiles(x86)}\nodejs\node.exe", "$env:LOCALAPPDATA\Programs\nodejs\node.exe")) {
-    if ($p -and (Test-Path -LiteralPath $p)) { $nodePad = $p; break }
+  Write-Host ''
+  Write-Host 'Node.js staat niet op deze computer. Ik zet een losse versie in de map van de koppeling.'
+  Write-Host 'Daar zijn geen beheerdersrechten voor nodig. Dit kan een minuut duren...'
+  $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
+  $tijdelijk = Join-Path $env:TEMP ('canvas-node-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+  New-Item -ItemType Directory -Force -Path $tijdelijk | Out-Null
+  $zip = $null; $melding = ''
+  try {
+    $ProgressPreference = 'SilentlyContinue'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    try { [Net.WebRequest]::DefaultWebProxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials } catch { }
+    $lijst = Invoke-RestMethod -UseBasicParsing -Uri 'https://nodejs.org/dist/index.json' -TimeoutSec 60
+    $lts = $lijst | Where-Object { $_.lts -and $_.files -contains "win-$arch-zip" } | Select-Object -First 1
+    if (-not $lts) { throw 'geen LTS-versie gevonden' }
+    $naam = "node-$($lts.version)-win-$arch.zip"
+    $zip = Join-Path $tijdelijk $naam
+    Invoke-WebRequest -UseBasicParsing -Uri "https://nodejs.org/dist/$($lts.version)/$naam" -OutFile $zip -TimeoutSec 600
+    # Controleren of het bestand echt van nodejs.org komt en heel is aangekomen.
+    $sommen = (Invoke-WebRequest -UseBasicParsing -Uri "https://nodejs.org/dist/$($lts.version)/SHASUMS256.txt" -TimeoutSec 60).Content
+    if ($sommen -is [byte[]]) { $sommen = [Text.Encoding]::ASCII.GetString($sommen) }
+    $verwacht = (($sommen -split "`n") | Where-Object { $_ -match ([regex]::Escape($naam) + '\s*$') } | Select-Object -First 1) -replace '\s.*$', ''
+    $echt = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+    if (-not $verwacht -or $echt -ne $verwacht.ToUpper()) { throw 'de controle van het gedownloade bestand klopt niet' }
+  } catch {
+    $melding = $_.Exception.Message
+    $zip = $null
   }
+  # Lukte downloaden niet (bijvoorbeeld door een netwerkblokkade), dan zoeken we een zip die je zelf
+  # via de browser hebt gedownload, in Downloads of naast dit script.
+  if (-not $zip) {
+    $downloads = Join-Path $env:USERPROFILE 'Downloads'
+    $zelf = @(Get-ChildItem -Path $Bron, $downloads -Filter "node-v*-win-$arch.zip" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+    if ($zelf.Count -gt 0) { $zip = $zelf[0].FullName; Write-Host ('Gevonden: ' + $zelf[0].Name) }
+  }
+  if (-not $zip) {
+    Start-Process 'https://nodejs.org/nl/download' -ErrorAction SilentlyContinue
+    Stoppen ("Node.js downloaden lukte niet ($melding).`n" +
+      "Doe het zo: op de pagina die net is geopend kies je Windows en dan het zip-bestand (Standalone binary, .zip, $arch).`n" +
+      "Laat het in je map Downloads staan, niet uitpakken, en start Installeren.cmd opnieuw.`n" +
+      "Lukt ook dat niet? Vraag ICT om Node.js (LTS) te installeren.")
+  }
+  try {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $uitpak = Join-Path $tijdelijk 'uit'
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $uitpak)
+    $binnen = Get-ChildItem -LiteralPath $uitpak -Directory | Select-Object -First 1
+    if (-not $binnen -or -not (Test-Path -LiteralPath (Join-Path $binnen.FullName 'node.exe'))) { throw 'node.exe niet gevonden in de zip' }
+    if (Test-Path -LiteralPath $NodeMap) { Remove-Item -LiteralPath $NodeMap -Recurse -Force -ErrorAction Stop }
+    New-Item -ItemType Directory -Force -Path $Doel | Out-Null
+    Move-Item -LiteralPath $binnen.FullName -Destination $NodeMap -ErrorAction Stop
+  } catch {
+    Stoppen ('Node.js uitpakken mislukt: ' + $_.Exception.Message)
+  } finally {
+    Remove-Item -LiteralPath $tijdelijk -Recurse -Force -ErrorAction SilentlyContinue
+  }
+  $nodePad = Join-Path $NodeMap 'node.exe'
+  $v = NodeVersie $nodePad
+  if (-not $v) {
+    Stoppen ("Node.js staat klaar, maar Windows laat het niet starten. Waarschijnlijk blokkeert de beveiliging van deze laptop`n" +
+      "programma's buiten Program Files. Vraag ICT om Node.js (LTS) te installeren en start Installeren.cmd daarna opnieuw.")
+  }
+  $nodeVersie = $v.tekst
+  Write-Host "Losse Node.js klaargezet ($nodeVersie) in $NodeMap."
+} else {
+  Write-Host "Node.js gevonden ($nodeVersie)."
 }
-if (-not $nodePad) {
-  Start-Process 'https://nodejs.org/nl/download' -ErrorAction SilentlyContinue
-  Stoppen ("Node.js ontbreekt. Dat is nodig om de koppeling te laten werken.`n" +
-    "De downloadpagina is net geopend. Kies de LTS-versie voor Windows en installeer die met de standaardinstellingen.`n" +
-    "Start daarna Installeren.cmd opnieuw.")
-}
-$nodeVersie = (& $nodePad -v) 2>$null
-if ($nodeVersie -match '^v(\d+)\.' -and [int]$Matches[1] -lt 18) {
-  Start-Process 'https://nodejs.org/nl/download' -ErrorAction SilentlyContinue
-  Stoppen "Node.js $nodeVersie is te oud. Installeer de nieuwste LTS-versie via de pagina die net is geopend en start Installeren.cmd opnieuw."
-}
-Write-Host "Node.js gevonden ($nodeVersie)."
 
 try {
   New-Item -ItemType Directory -Force -Path (Join-Path $Doel 'server') -ErrorAction Stop | Out-Null

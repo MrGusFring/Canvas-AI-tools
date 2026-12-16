@@ -50,9 +50,11 @@ Gebruik altijd de **desktop-app** van Claude of ChatGPT Codex, niet de browser. 
 - [Claude-app](https://claude.com/download) (met Claude Code erin)
 - [ChatGPT Codex-app](https://openai.com/codex/)
 
-**Stap 1. Installeer Node.js**
+**Stap 1. Node.js**
 
-De koppeling draait op **Node.js**, een gratis programma. Download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die met de standaardinstellingen. Dit hoeft maar één keer.
+De koppeling draait op **Node.js**, een gratis programma.
+- **Windows:** niets doen. Ontbreekt Node.js, dan zet Installeren.cmd zelf een losse versie klaar, zonder beheerdersrechten. Dat werkt dus ook op een werklaptop.
+- **Mac:** download de **LTS-versie** via [nodejs.org](https://nodejs.org/nl/download) en installeer die. Dit hoeft maar één keer.
 
 **Stap 2. Maak een token aan**
 
@@ -66,6 +68,8 @@ Een token is je persoonlijke sleutel: daarmee krijgt de koppeling toegang tot jo
 - **Claude Code of ChatGPT Codex (Windows en Mac):** je kunt ook dit in de chat plakken:
 
   > Installeer deze MCP-server: https://github.com/MrGusFring/Canvas-AI-tools
+
+  Codex vraagt dan of het iets mag downloaden en uitvoeren buiten zijn beveiligde omgeving. Klik op **Toestaan**: het downloadt alleen de koppeling en opent het installatievenster. Lukt het toch niet, gebruik dan de zip en Installeren.cmd.
 
 Er verschijnt een venster dat om je token vraagt. Plak het daar, **nooit in de chat**.
 Werk je niet bij Summa? Vul in hetzelfde venster ook het adres van jouw Canvas in.
@@ -100,11 +104,22 @@ Meer uitleg: [canvas-mcp](canvas-mcp/README.md).
 
 Laat de gebruiker het token altijd zelf invullen in het installatievenster. Vraag het nooit in de chat en lees het nooit uit.
 
-1. **Controleer Node.js** (`node -v`, versie 18 of hoger). Ontbreekt het, vraag de gebruiker dan de LTS-versie te installeren via https://nodejs.org/nl/download en daarna verder te gaan.
-2. **Download de repo** naar de thuismap: `git clone https://github.com/MrGusFring/Canvas-AI-tools.git` of, zonder git, de zip https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip uitpakken. Staat de map er al, werk hem dan bij.
-3. **Open het installatiescript in een eigen venster**, zodat de gebruiker daar het token plakt:
-   - **Windows:** `Start-Process -FilePath '<map>\canvas-mcp\Installeren.cmd'`. Het script zet de koppeling in de Claude-app, Claude Code en Codex, en vraagt eerst of de Claude-app afgesloten mag worden. Draai je zelf in de Claude-app, zeg de gebruiker dan dat deze chat daarbij stopt en dat dat de bedoeling is.
-   - **Mac:** `osascript -e 'tell application "Terminal" to do script "zsh <map>/canvas-mcp/installeren-mac.sh"'`
-4. **Vraag de gebruiker het overzicht** aan het eind van het venster te lezen en daarna Claude of Codex helemaal af te sluiten en opnieuw te starten.
+**Windows.** Git en Node.js zijn niet nodig. Voer precies dit ene commando uit in PowerShell:
 
-Kun je geen commando's uitvoeren (bijvoorbeeld een sandboxfout zoals `CreateProcessWithLogonW` of `1920` op Windows), probeer dan niet om de sandbox heen te werken. Vraag de gebruiker de zip zelf te downloaden, uit te pakken en op **Installeren.cmd** te dubbelklikken. Gaat er daarna iets mis, laat de gebruiker dan **Controleren.cmd** draaien en lees `canvas-controle.txt` van het bureaublad.
+```powershell
+irm https://raw.githubusercontent.com/MrGusFring/Canvas-AI-tools/main/canvas-mcp/installeren-vanaf-github.ps1 | iex
+```
+
+Het downloadt de koppeling en opent Installeren.cmd in een eigen venster. Dat zet zelf een losse Node.js klaar als die ontbreekt, vraagt het token, en zet de koppeling in de Claude-app, Claude Code en Codex. Draai je zelf in de Claude-app, zeg de gebruiker dan dat deze chat stopt als het script de Claude-app afsluit, en dat dat de bedoeling is.
+
+**Mac.** Node.js 18 of hoger is nodig (`node -v`); ontbreekt het, vraag de gebruiker de LTS-versie te installeren via https://nodejs.org/nl/download. Voer dan uit:
+
+```sh
+git clone https://github.com/MrGusFring/Canvas-AI-tools.git ~/Canvas-AI-tools 2>/dev/null || git -C ~/Canvas-AI-tools pull; osascript -e 'tell application "Terminal" to do script "zsh ~/Canvas-AI-tools/canvas-mcp/installeren-mac.sh"'
+```
+
+**Sandbox en internet.** Dit commando heeft internet nodig en opent een venster. In een sandbox zonder netwerk (zoals Codex op Windows standaard) mislukt het daarom. Voer het commando dan uit met verhoogde rechten: vraag de gebruiker via de gewone goedkeuringsvraag van je omgeving om het buiten de sandbox uit te voeren (in Codex: escalatie voor dit ene commando), en zeg erbij dat het alleen de koppeling van GitHub downloadt en het installatievenster opent. Wijzig geen instellingen van de sandbox zelf.
+
+Daarna: vraag de gebruiker het overzicht aan het eind van het venster te lezen en Claude of Codex helemaal af te sluiten en opnieuw te starten.
+
+Lukt het ook met goedkeuring niet (bijvoorbeeld een sandboxfout zoals `CreateProcessWithLogonW` of `1920`, of het netwerk van de school blokkeert GitHub), vraag de gebruiker dan de zip zelf in de browser te downloaden (https://github.com/MrGusFring/Canvas-AI-tools/archive/refs/heads/main.zip), uit te pakken en op **canvas-mcp\Installeren.cmd** te dubbelklikken. Gaat er daarna iets mis, laat de gebruiker dan **Controleren.cmd** draaien en lees `canvas-controle.txt` van het bureaublad.
